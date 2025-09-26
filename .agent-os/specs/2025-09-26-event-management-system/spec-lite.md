@@ -1,0 +1,3 @@
+# Event Management System - Lite Summary
+
+Implement a comprehensive event management system for creating Tuesday meeting events with automatic email campaign scheduling and a dashboard for monitoring event status. The system automatically schedules 5 email campaigns when events are created, validates Tuesday-only scheduling, and provides administrators with real-time visibility into event pipeline health and email delivery progress.
