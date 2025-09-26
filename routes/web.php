@@ -47,6 +47,18 @@ Route::middleware([
         Route::view('/', 'campaigns-dashboard')->name('dashboard');
         Route::view('/logs', 'campaigns-logs')->name('logs');
     });
+
+    // Attendance routes
+    Route::prefix('attendance')->name('attendance.')->group(function () {
+        Route::view('/history', 'livewire.attendance.history')->name('history');
+        Route::view('/analytics', 'livewire.attendance.analytics')->name('analytics');
+
+        // Export routes
+        Route::get('/export/csv', [App\Http\Controllers\AttendanceExportController::class, 'exportCsv'])->name('export.csv');
+        Route::get('/export/pdf', [App\Http\Controllers\AttendanceExportController::class, 'exportPdf'])->name('export.pdf');
+        Route::get('/export/participants/{event}', [App\Http\Controllers\AttendanceExportController::class, 'exportParticipants'])->name('export.participants');
+        Route::get('/export/download', [App\Http\Controllers\AttendanceExportController::class, 'download'])->name('export.download');
+    });
 });
 
 require __DIR__.'/settings.php';

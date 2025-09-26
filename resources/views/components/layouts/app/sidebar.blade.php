@@ -18,6 +18,8 @@
                         <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
                         <flux:navlist.item icon="calendar" :href="route('events.index')" :current="request()->routeIs('events.*')" wire:navigate>{{ __('Events') }}</flux:navlist.item>
                         <flux:navlist.item icon="check-circle" :href="route('events.attendance')" :current="request()->routeIs('events.attendance')" wire:navigate>{{ __('Record Attendance') }}</flux:navlist.item>
+                        <flux:navlist.item icon="clock" :href="route('attendance.history')" :current="request()->routeIs('attendance.history')" wire:navigate>{{ __('Attendance History') }}</flux:navlist.item>
+                        <flux:navlist.item icon="chart-bar" :href="route('attendance.analytics')" :current="request()->routeIs('attendance.analytics')" wire:navigate>{{ __('Analytics Dashboard') }}</flux:navlist.item>
                     </flux:navlist.group>
 
                     <flux:navlist.group :heading="__('Email Campaigns')">

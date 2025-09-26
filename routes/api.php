@@ -35,4 +35,11 @@ Route::middleware('auth')->group(function () {
 
     // Event Attendance
     Route::post('/events/{event}/record-attendance', [EventAttendanceController::class, 'recordAttendance']);
+
+    // Attendance export API endpoints
+    Route::prefix('attendance')->group(function () {
+        Route::get('/export', [App\Http\Controllers\AttendanceExportController::class, 'export']);
+        Route::get('/export/status/{jobId}', [App\Http\Controllers\AttendanceExportController::class, 'status']);
+        Route::get('/analytics/export', [App\Http\Controllers\AttendanceExportController::class, 'exportAnalytics']);
+    });
 });
