@@ -17,9 +17,19 @@ Route::middleware([
     Route::prefix('events')->name('events.')->group(function () {
         Route::view('/', 'events.index')->name('index');
         Route::view('/create', 'events.create')->name('create');
-        Route::view('/{event}', 'events.show')->name('show');
-        Route::view('/{event}/register', 'events.register')->name('register');
-        Route::view('/{event}/participants', 'events.participants')->name('participants');
+        Route::view('/attendance', 'events-attendance')->name('attendance');
+        Route::get('/{event}', function (\App\Models\Event $event) {
+            return view('events.show', ['event' => $event]);
+        })->name('show');
+        Route::get('/{event}/register', function (\App\Models\Event $event) {
+            return view('events.register', ['event' => $event]);
+        })->name('register');
+        Route::get('/{event}/participants', function (\App\Models\Event $event) {
+            return view('events.participants', ['event' => $event]);
+        })->name('participants');
+        Route::get('/{event}/emails', function (\App\Models\Event $event) {
+            return view('events.emails', ['event' => $event]);
+        })->name('emails');
         Route::get('/{event}/participants/export', function ($eventId) {
             $event = \App\Models\Event::findOrFail($eventId);
             $service = app(\App\Services\ParticipantService::class);
@@ -30,6 +40,12 @@ Route::middleware([
                 'Content-Disposition' => 'attachment; filename="participants-'.$event->id.'.csv"',
             ]);
         })->name('participants.export');
+    });
+
+    // Email campaign routes
+    Route::prefix('campaigns')->name('campaigns.')->group(function () {
+        Route::view('/', 'campaigns-dashboard')->name('dashboard');
+        Route::view('/logs', 'campaigns-logs')->name('logs');
     });
 });
 

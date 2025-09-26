@@ -24,6 +24,8 @@ class Client extends Model
         'registration_date',
         'attendance_status',
         'notes',
+        'email_preferences',
+        'last_email_sent_at',
     ];
 
     /**
@@ -35,6 +37,8 @@ class Client extends Model
     {
         return [
             'registration_date' => 'datetime',
+            'email_preferences' => 'array',
+            'last_email_sent_at' => 'datetime',
         ];
     }
 
@@ -64,6 +68,14 @@ class Client extends Model
     public function emailJobs(): HasMany
     {
         return $this->hasMany(EmailJob::class);
+    }
+
+    /**
+     * Get the email logs for the client.
+     */
+    public function emailLogs(): HasMany
+    {
+        return $this->hasMany(EmailLog::class);
     }
 
     /**

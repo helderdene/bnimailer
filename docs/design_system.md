@@ -1,22 +1,30 @@
-# CRM Design System
+# Event Management System Design System
 
-## Brand Identity 
-**Industry:** Customer Relationship Management (CRM)  
-**Design Philosophy:** Clean, professional, data-driven interface with emphasis on readability and efficient workflow
+## Brand Identity
+**Industry:** Event Management & Email Automation
+**Design Philosophy:** Modern, clean interface with gradient accents, emphasizing data visualization and user engagement metrics
 
 ## Color Palette
 
-### Core Colors (From Brand Guide)
-- **Primary Black:** `#1f1f1f` - Primary text, navigation, and key UI elements
-- **Dark Gray:** `#6f6f6d` - Secondary text and supporting elements  
-- **Light Gray:** `#f4f4f4` - Background areas and subtle borders
-- **Pure White:** `#ffffff` - Card backgrounds and content areas
+### Core Colors
+- **Primary Dark:** `#1e293b` - Primary text and headers
+- **Secondary Dark:** `#475569` - Secondary text
+- **Muted Gray:** `#64748b` - Labels and supporting text
+- **Light Gray:** `#94a3b8` - Disabled states and borders
+- **Background:** `#f8fafc` - Page background
+- **Pure White:** `#ffffff` - Card backgrounds
+
+### Gradient Accents
+- **Indigo Gradient:** `#6366f1` to `#818cf8` - Primary actions, total metrics
+- **Emerald Gradient:** `#10b981` to `#34d399` - Success states, active events
+- **Blue Gradient:** `#3b82f6` to `#60a5fa` - Information, upcoming events
+- **Purple Gradient:** `#a855f7` to `#c084fc` - Special highlights
 
 ### Functional Colors
-- **Success Green:** `#10b981` - Success indicators, positive metrics
-- **Warning Orange:** `#f59e0b` - Alerts and warning states
-- **Info Blue:** `#3b82f6` - Links and informational elements
-- **Error Red:** `#ef4444` - Error states and critical alerts
+- **Success/Active:** `#10b981` - Active status, positive trends
+- **Warning:** `#f59e0b` - Warnings and cautions
+- **Error/Danger:** `#ef4444` - Errors and critical alerts
+- **Info:** `#3b82f6` - Informational elements
 
 ### Text Hierarchy Colors
 - **Primary Text:** `#1f1f1f` - Main headings and important content
@@ -27,26 +35,30 @@
 ## Typography
 
 ### Primary Typeface
-**General Sans** - A modern, clean sans-serif optimized for digital interfaces
+**Inter** - A highly legible typeface designed for computer screens
 
 ### Font Stack
 ```css
-font-family: 'General Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 ```
 
-### Character Set
-General Sans includes comprehensive character support:
-- **Uppercase:** A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
-- **Lowercase:** a b c d e f g h i j k l m n o p q r s t u v w x y z  
-- **Numbers:** 0 1 2 3 4 5 6 7 8 9
+### Font Weights
+- **Light:** 300 - Subtle accents
+- **Regular:** 400 - Body text
+- **Medium:** 500 - Labels and metadata
+- **Semibold:** 600 - Subheadings
+- **Bold:** 700 - Headers and values
+- **Extrabold:** 800 - Special emphasis
 
 ### Text Hierarchy
-- **H1 (Page Title):** 28px, font-weight: 600
-- **H2 (Section Headers):** 20px, font-weight: 600
-- **H3 (Card Titles):** 16px, font-weight: 600
-- **Body Text:** 14px, font-weight: 400
-- **Small Text:** 12px, font-weight: 400
-- **Labels/Metadata:** 11px, font-weight: 500, uppercase
+- **H1 (Page Title):** 24px (1.5rem), font-weight: 700
+- **H2 (Section Headers):** 20px (1.25rem), font-weight: 600
+- **H3 (Card Titles):** 16px (1rem), font-weight: 600
+- **Body Text:** 14px (0.875rem), font-weight: 400
+- **Small Text:** 13px (0.8125rem), font-weight: 400
+- **Tiny Text:** 11px (0.6875rem), font-weight: 500
+- **Metric Values:** 28px (1.75rem), font-weight: 700
+- **Labels:** 13px (0.8125rem), font-weight: 500
 
 ## Layout & Grid
 
@@ -60,6 +72,40 @@ General Sans includes comprehensive character support:
 - **Desktop:** 1200px+
 - **Tablet:** 768px - 1199px
 - **Mobile:** Below 768px
+
+## Visual Design Elements
+
+### Border Radius
+- **Small:** 4px - Progress bars, small elements
+- **Medium:** 8px - Buttons, badges
+- **Large:** 12px - Cards, containers
+- **Extra Large:** 16px - Major containers
+
+### Shadows
+```css
+/* Small shadow for subtle elevation */
+box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+
+/* Medium shadow for hover states */
+box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+
+/* Large shadow for modals */
+box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+```
+
+### Gradients
+```css
+/* Primary gradient for buttons and accents */
+background: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);
+
+/* Card backgrounds */
+background: linear-gradient(145deg, #ffffff 0%, #fafafa 100%);
+
+/* Value text gradient */
+background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+```
 
 ## Component Library
 
@@ -111,38 +157,131 @@ General Sans includes comprehensive character support:
 }
 ```
 
-### 3. Dashboard Cards
+### 3. Modern Dashboard Cards
 ```css
-.dashboard-card {
-  background: #ffffff;
-  border-radius: 12px;
+.modern-card {
+  background: linear-gradient(145deg, #ffffff 0%, #fafafa 100%);
+  border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modern-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 10px 20px rgba(0, 0, 0, 0.1);
 }
 
 .metric-card {
-  text-align: center;
-  padding: 32px 24px;
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+}
+
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
 }
 
 .metric-value {
-  font-size: 36px;
+  font-size: 28px;
   font-weight: 700;
-  color: #1f1f1f;
-  margin-bottom: 8px;
-  font-family: 'General Sans', sans-serif;
+  line-height: 1;
+  margin-bottom: 6px;
+  background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .metric-label {
-  font-size: 14px;
-  color: #6f6f6d;
+  font-size: 13px;
+  color: #64748b;
   font-weight: 500;
-  font-family: 'General Sans', sans-serif;
+}
+
+.metric-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--icon-bg-start), var(--icon-bg-end));
 }
 ```
 
-### 4. Data Tables/Pipeline
+### 4. Event Cards
+```css
+.event-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.event-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.event-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, transparent 50%, rgba(99, 102, 241, 0.05) 50%);
+}
+```
+
+### 5. Weekly Activity Charts
+```css
+.chart-wrapper {
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.chart-bar {
+  width: 20px;
+  border-radius: 4px 4px 0 0;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  min-height: 4px;
+}
+
+.chart-bar-registrations {
+  background: linear-gradient(180deg, #6366f1 0%, #818cf8 100%);
+}
+
+.chart-bar-emails {
+  background: linear-gradient(180deg, #10b981 0%, #34d399 100%);
+}
+
+.chart-bar:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+```
+
+### 6. Data Tables/Pipeline
 ```css
 .pipeline-section {
   margin-bottom: 32px;
@@ -168,7 +307,40 @@ General Sans includes comprehensive character support:
 }
 ```
 
-### 5. Customer/Deal Cards
+### 7. Activity Feed
+```css
+.activity-feed-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+  transition: all 0.2s ease;
+}
+
+.activity-feed-item:hover {
+  background: #fafbfc;
+  margin: 0 -12px;
+  padding: 12px 12px;
+}
+
+.activity-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Activity icon colors */
+.activity-dot.bg-emerald-100 { background: rgba(16, 185, 129, 0.08); }
+.activity-dot.bg-blue-100 { background: rgba(59, 130, 246, 0.08); }
+.activity-dot.bg-indigo-100 { background: rgba(99, 102, 241, 0.08); }
+.activity-dot.bg-purple-100 { background: rgba(168, 85, 247, 0.08); }
+```
+
+### 8. Customer/Deal Cards
 ```css
 .deal-card {
   background: #ffffff;
@@ -206,7 +378,7 @@ General Sans includes comprehensive character support:
 }
 ```
 
-### 6. Buttons
+### 9. Buttons
 ```css
 .btn-primary {
   background: #111827;
@@ -235,7 +407,7 @@ General Sans includes comprehensive character support:
 }
 ```
 
-### 7. Status Indicators
+### 10. Status Indicators
 ```css
 .status-indicator {
   display: inline-flex;
@@ -325,31 +497,99 @@ General Sans includes comprehensive character support:
 - ARIA labels for complex UI components
 - Alt text for all meaningful images/icons
 
+## Flux Component Integration
+
+### Overview
+The application leverages Livewire Flux components for building reactive UI without Vue/React. Flux provides pre-built components that follow the design system patterns.
+
+### Key Flux Components Used
+
+#### Layout Components
+- `<flux:sidebar>` - Main navigation sidebar
+- `<flux:header>` - Top navigation bar
+- `<flux:main>` - Main content area
+- `<flux:container>` - Content container with responsive widths
+
+#### Form Components
+- `<flux:input>` - Styled text inputs with validation states
+- `<flux:select>` - Custom select dropdowns
+- `<flux:textarea>` - Multi-line text inputs
+- `<flux:checkbox>` - Styled checkboxes with labels
+- `<flux:radio>` - Radio button groups
+
+#### UI Components
+- `<flux:button>` - Buttons with variants (primary, secondary, outline, danger)
+- `<flux:badge>` - Status badges and labels
+- `<flux:icon>` - Heroicons integration
+- `<flux:modal>` - Modal dialogs with backdrop
+- `<flux:dropdown>` - Dropdown menus
+
+#### Custom Card Components
+Created custom card components to match design:
+```blade
+<flux:card>
+    <flux:card.header>
+        <flux:card.title>Title</flux:card.title>
+    </flux:card.header>
+    <flux:card.body>
+        Content
+    </flux:card.body>
+</flux:card>
+```
+
+### Livewire Integration
+```php
+// Volt component example
+use Livewire\Volt\Component;
+
+new class extends Component {
+    public string $search = '';
+    public string $status = 'all';
+
+    public function with(): array
+    {
+        return [
+            'events' => Event::query()
+                ->when($this->search, fn($q) =>
+                    $q->where('name', 'like', "%{$this->search}%")
+                )
+                ->paginate()
+        ];
+    }
+};
+```
+
 ## Implementation Notes
 
 ### CSS Custom Properties
 ```css
 :root {
-  /* Brand Colors */
-  --color-primary: #1f1f1f;
-  --color-secondary: #6f6f6d;
-  --color-background: #f4f4f4;
+  /* Core Colors */
+  --color-primary-dark: #1e293b;
+  --color-secondary-dark: #475569;
+  --color-muted: #64748b;
+  --color-background: #f8fafc;
   --color-card: #ffffff;
-  --color-border: #e5e7eb;
-  
-  /* Text Colors */
-  --color-text-primary: #1f1f1f;
-  --color-text-secondary: #6f6f6d;
-  --color-text-muted: #9ca3af;
-  
-  /* Functional Colors */
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-info: #3b82f6;
-  --color-error: #ef4444;
-  
+  --color-border: #e2e8f0;
+
+  /* Gradient Starts */
+  --indigo-start: #6366f1;
+  --indigo-end: #818cf8;
+  --emerald-start: #10b981;
+  --emerald-end: #34d399;
+  --blue-start: #3b82f6;
+  --blue-end: #60a5fa;
+  --purple-start: #a855f7;
+  --purple-end: #c084fc;
+
+  /* Icon Background Gradients */
+  --indigo-light-start: rgba(99, 102, 241, 0.08);
+  --indigo-light-end: rgba(129, 140, 248, 0.15);
+  --emerald-light-start: rgba(16, 185, 129, 0.08);
+  --emerald-light-end: rgba(52, 211, 153, 0.15);
+
   /* Typography */
-  --font-family-primary: 'General Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-family-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   
   /* Spacing */
   --spacing-xs: 4px;
@@ -370,10 +610,56 @@ General Sans includes comprehensive character support:
 }
 ```
 
+### Animations & Transitions
+```css
+/* Slide up animation */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s ease forwards;
+}
+
+/* Standard transitions */
+.transition-all {
+  transition: all 0.3s ease;
+}
+
+.transition-smooth {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+```
+
 ### Responsive Behavior
 - Sidebar collapses to hamburger menu on mobile
-- Cards stack vertically on smaller screens
-- Tables become horizontally scrollable
-- Font sizes scale down appropriately
+- Cards stack vertically on smaller screens (grid-cols-1 on mobile, grid-cols-4 on desktop)
+- Event cards become full-width on mobile
+- Chart bars scale proportionally
+- Font sizes remain consistent across devices for readability
 
-This design system provides a solid foundation for building consistent, professional CRM interfaces that match the BizLink aesthetic and user experience patterns.
+### Dark Mode Support
+The design system includes dark mode variants for all components:
+- Cards use dark backgrounds (#1e293b)
+- Borders become lighter (rgba(255, 255, 255, 0.1))
+- Text gradients invert for better contrast
+- Activity indicators maintain visibility with adjusted opacity
+
+## Summary
+
+This design system provides a modern, consistent foundation for the event management platform, combining:
+- Clean, gradient-enhanced visual design
+- Responsive Flux component architecture
+- Real-time Livewire reactivity
+- Comprehensive color system with gradient accents
+- Smooth animations and transitions
+- Full accessibility support
+
+The implementation successfully merges Laravel's backend capabilities with modern frontend design patterns, creating an intuitive and visually appealing user experience.

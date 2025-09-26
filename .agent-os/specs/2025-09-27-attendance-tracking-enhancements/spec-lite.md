@@ -1,0 +1,3 @@
+# Spec Summary (Lite)
+
+Enhance the existing manual attendance tracking system with comprehensive history viewing and reporting capabilities to provide event organizers with attendance analytics, historical records, and exportable reports. The enhancement includes a dedicated history interface, analytics dashboard with visual metrics, and export functionality in CSV/PDF formats to better understand participation patterns and improve event planning.

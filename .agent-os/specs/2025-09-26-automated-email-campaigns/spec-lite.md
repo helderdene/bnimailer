@@ -1,0 +1,3 @@
+# Spec Summary (Lite)
+
+Implement an automated email campaign system for weekly Tuesday online meetings that sends pre-event reminders (5 days and 1 day before), post-event follow-ups based on attendance, and manages all email communications through Laravel's queue system. This eliminates manual email management tasks while ensuring consistent, timely communication with event participants through attendance-based messaging and scheduled follow-ups.

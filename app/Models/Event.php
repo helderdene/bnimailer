@@ -27,6 +27,8 @@ class Event extends Model
         'attendance_updated',
         'attendance_updated_at',
         'max_participants',
+        'email_campaign_enabled',
+        'attendance_recorded_at',
     ];
 
     /**
@@ -40,6 +42,8 @@ class Event extends Model
             'event_date' => 'date',
             'attendance_updated' => 'boolean',
             'attendance_updated_at' => 'datetime',
+            'email_campaign_enabled' => 'boolean',
+            'attendance_recorded_at' => 'datetime',
         ];
     }
 
@@ -65,6 +69,22 @@ class Event extends Model
     public function activities(): HasMany
     {
         return $this->hasMany(EventActivity::class);
+    }
+
+    /**
+     * Get the email campaigns for the event.
+     */
+    public function emailCampaigns(): HasMany
+    {
+        return $this->hasMany(EmailCampaign::class);
+    }
+
+    /**
+     * Get the email logs for the event.
+     */
+    public function emailLogs(): HasMany
+    {
+        return $this->hasMany(EmailLog::class);
     }
 
     /**
