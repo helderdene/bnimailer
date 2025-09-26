@@ -49,14 +49,23 @@ class AttendanceAnalyticsService
         $cacheKey = $this->getCacheKey('monthly_trends', $startDate, $endDate);
 
         return Cache::remember($cacheKey, $this->cacheMinutes * 60, function () use ($startDate, $endDate) {
-            return DB::table('monthly_attendance_trends')
-                ->whereBetween(DB::raw("STR_TO_DATE(CONCAT(month, '-01'), '%Y-%m-%d')"), [$startDate, $endDate])
+            // Get all monthly trends and filter in PHP for SQLite compatibility
+            $trends = DB::table('monthly_attendance_trends')
                 ->orderBy('month')
-                ->get()
-                ->map(function ($item) {
-                    $item->month_label = Carbon::parse($item->month . '-01')->format('M Y');
-                    return $item;
-                });
+                ->get();
+
+            // Filter by date range
+            $filtered = $trends->filter(function ($item) use ($startDate, $endDate) {
+                $monthDate = Carbon::parse($item->month . '-01');
+                $start = Carbon::parse($startDate);
+                $end = Carbon::parse($endDate);
+                return $monthDate->between($start, $end);
+            });
+
+            return $filtered->map(function ($item) {
+                $item->month_label = Carbon::parse($item->month . '-01')->format('M Y');
+                return $item;
+            });
         });
     }
 
@@ -119,18 +128,44 @@ class AttendanceAnalyticsService
         $cacheKey = $this->getCacheKey('day_of_week', $startDate, $endDate);
 
         return Cache::remember($cacheKey, $this->cacheMinutes * 60, function () use ($startDate, $endDate) {
-            return DB::table('attendance_statistics')
-                ->where('status', 'completed')
-                ->whereBetween('event_date', [$startDate, $endDate])
-                ->selectRaw('
-                    DAYOFWEEK(event_date) as day_number,
-                    DAYNAME(event_date) as day_name,
-                    COUNT(*) as event_count,
-                    AVG(attendance_rate) as avg_attendance_rate
-                ')
-                ->groupBy('day_number', 'day_name')
-                ->orderBy('day_number')
-                ->get();
+            $driver = DB::connection()->getDriverName();
+
+            if ($driver === 'mysql') {
+                return DB::table('attendance_statistics')
+                    ->where('status', 'completed')
+                    ->whereBetween('event_date', [$startDate, $endDate])
+                    ->selectRaw('
+                        DAYOFWEEK(event_date) as day_number,
+                        DAYNAME(event_date) as day_name,
+                        COUNT(*) as event_count,
+                        AVG(attendance_rate) as avg_attendance_rate
+                    ')
+                    ->groupBy('day_number', 'day_name')
+                    ->orderBy('day_number')
+                    ->get();
+            } else {
+                // SQLite version
+                return DB::table('attendance_statistics')
+                    ->where('status', 'completed')
+                    ->whereBetween('event_date', [$startDate, $endDate])
+                    ->selectRaw("
+                        strftime('%w', event_date) as day_number,
+                        CASE strftime('%w', event_date)
+                            WHEN '0' THEN 'Sunday'
+                            WHEN '1' THEN 'Monday'
+                            WHEN '2' THEN 'Tuesday'
+                            WHEN '3' THEN 'Wednesday'
+                            WHEN '4' THEN 'Thursday'
+                            WHEN '5' THEN 'Friday'
+                            WHEN '6' THEN 'Saturday'
+                        END as day_name,
+                        COUNT(*) as event_count,
+                        AVG(attendance_rate) as avg_attendance_rate
+                    ")
+                    ->groupBy('day_number', 'day_name')
+                    ->orderBy('day_number')
+                    ->get();
+            }
         });
     }
 

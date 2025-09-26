@@ -36,15 +36,15 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
   - [x] 3.7 Implement file cleanup scheduled task
   - [x] 3.8 Verify all tests pass
 
-- [ ] 4. Create API Endpoints
-  - [ ] 4.1 Write API tests for all attendance endpoints
-  - [ ] 4.2 Implement GET /api/attendance/history endpoint
-  - [ ] 4.3 Create GET /api/attendance/analytics endpoint
-  - [ ] 4.4 Build participant history endpoint
-  - [ ] 4.5 Implement export API with job status tracking
-  - [ ] 4.6 Add authorization policies and rate limiting
-  - [ ] 4.7 Document API endpoints
-  - [ ] 4.8 Verify all tests pass
+- [x] 4. Create API Endpoints
+  - [x] 4.1 Write API tests for all attendance endpoints
+  - [x] 4.2 Implement GET /api/attendance/history endpoint
+  - [x] 4.3 Create GET /api/attendance/analytics endpoint
+  - [x] 4.4 Build participant history endpoint
+  - [x] 4.5 Implement export API with job status tracking
+  - [x] 4.6 Add authorization policies and rate limiting
+  - [x] 4.7 Document API endpoints
+  - [x] 4.8 Verify all tests pass
 
 - [ ] 5. Performance Optimization and Final Integration
   - [ ] 5.1 Run performance tests on large datasets

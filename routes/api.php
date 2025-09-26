@@ -36,10 +36,19 @@ Route::middleware('auth')->group(function () {
     // Event Attendance
     Route::post('/events/{event}/record-attendance', [EventAttendanceController::class, 'recordAttendance']);
 
-    // Attendance export API endpoints
-    Route::prefix('attendance')->group(function () {
-        Route::get('/export', [App\Http\Controllers\AttendanceExportController::class, 'export']);
-        Route::get('/export/status/{jobId}', [App\Http\Controllers\AttendanceExportController::class, 'status']);
-        Route::get('/analytics/export', [App\Http\Controllers\AttendanceExportController::class, 'exportAnalytics']);
+    // Attendance API endpoints with rate limiting
+    Route::prefix('attendance')->name('api.attendance.')->middleware('throttle:60,1')->group(function () {
+        // History and analytics
+        Route::get('/history', [App\Http\Controllers\Api\AttendanceApiController::class, 'history'])->name('history');
+        Route::get('/analytics', [App\Http\Controllers\Api\AttendanceApiController::class, 'analytics'])->name('analytics');
+
+        // Participants
+        Route::get('/participants/{event}', [App\Http\Controllers\Api\AttendanceApiController::class, 'participants'])->name('participants');
+        Route::get('/participant/{client}/history', [App\Http\Controllers\Api\AttendanceApiController::class, 'participantHistory'])->name('participant.history');
+
+        // Export endpoints (lower rate limit for resource-intensive operations)
+        Route::post('/export', [App\Http\Controllers\Api\AttendanceApiController::class, 'export'])->name('export')->middleware('throttle:10,1');
+        Route::get('/export/status/{jobId}', [App\Http\Controllers\Api\AttendanceApiController::class, 'exportStatus'])->name('export.status');
+        Route::get('/export/download', [App\Http\Controllers\AttendanceExportController::class, 'download'])->name('export.download');
     });
 });
