@@ -136,7 +136,7 @@ class AttendanceApiController extends Controller
             'sort_direction' => 'nullable|in:asc,desc',
         ]);
 
-        $event = Event::findOrFail($eventId);
+        $event = Event::with('clients')->findOrFail($eventId);
 
         $query = $event->clients();
 
