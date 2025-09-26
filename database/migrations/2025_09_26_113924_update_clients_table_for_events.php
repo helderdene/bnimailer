@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         // Check if clients table exists, if not create it
-        if (!Schema::hasTable('clients')) {
+        if (! Schema::hasTable('clients')) {
             Schema::create('clients', function (Blueprint $table) {
                 $table->id();
                 $table->string('name');
@@ -33,19 +33,19 @@ return new class extends Migration
         } else {
             // If table exists, add new columns
             Schema::table('clients', function (Blueprint $table) {
-                if (!Schema::hasColumn('clients', 'event_id')) {
+                if (! Schema::hasColumn('clients', 'event_id')) {
                     $table->foreignId('event_id')->nullable()->constrained()->onDelete('cascade');
                 }
-                if (!Schema::hasColumn('clients', 'registration_date')) {
+                if (! Schema::hasColumn('clients', 'registration_date')) {
                     $table->timestamp('registration_date')->nullable()->useCurrent();
                 }
-                if (!Schema::hasColumn('clients', 'attendance_status')) {
+                if (! Schema::hasColumn('clients', 'attendance_status')) {
                     $table->enum('attendance_status', ['pending', 'attended', 'did_not_attend'])->default('pending');
                 }
-                if (!Schema::hasColumn('clients', 'notes')) {
+                if (! Schema::hasColumn('clients', 'notes')) {
                     $table->text('notes')->nullable();
                 }
-                if (!Schema::hasColumn('clients', 'deleted_at')) {
+                if (! Schema::hasColumn('clients', 'deleted_at')) {
                     $table->softDeletes();
                 }
 
@@ -77,7 +77,7 @@ return new class extends Migration
                     'registration_date',
                     'attendance_status',
                     'notes',
-                    'deleted_at'
+                    'deleted_at',
                 ]);
             });
         }

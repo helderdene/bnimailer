@@ -23,11 +23,11 @@ class EventFactory extends Factory
         }
 
         return [
-            'name' => 'Weekly Team Meeting - ' . fake()->company(),
+            'name' => 'Weekly Team Meeting - '.fake()->company(),
             'event_date' => $date->format('Y-m-d'),
             'event_time' => fake()->randomElement(['09:00:00', '14:00:00', '16:00:00']),
             'timezone' => fake()->randomElement(['America/New_York', 'America/Chicago', 'America/Los_Angeles']),
-            'meeting_link' => 'https://zoom.us/j/' . fake()->numerify('#########'),
+            'meeting_link' => 'https://zoom.us/j/'.fake()->numerify('#########'),
             'description' => fake()->paragraph(),
             'status' => 'active',
             'attendance_updated' => false,

@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\User;
-use App\Models\Event;
 use App\Models\EmailJob;
-use Livewire\Volt\Volt;
+use App\Models\Event;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Volt\Volt;
 
 uses(RefreshDatabase::class);
 
@@ -46,7 +46,7 @@ test('can create event with valid data', function () {
     $this->assertDatabaseHas('events', [
         'name' => 'Weekly Team Meeting',
         'event_date' => $nextTuesday->format('Y-m-d'),
-        'status' => 'active'
+        'status' => 'active',
     ]);
 
     // Verify email jobs were created (5 types)
@@ -87,7 +87,7 @@ test('validates required fields', function () {
             'name' => 'required',
             'event_date' => 'required',
             'event_time' => 'required',
-            'meeting_link' => 'required'
+            'meeting_link' => 'required',
         ]);
 });
 
@@ -130,7 +130,7 @@ test('can set maximum participants', function () {
 
     $this->assertDatabaseHas('events', [
         'name' => 'Limited Meeting',
-        'max_participants' => 10
+        'max_participants' => 10,
     ]);
 });
 
@@ -161,7 +161,7 @@ test('trims and sanitizes input data', function () {
 
     $this->assertDatabaseHas('events', [
         'name' => 'Weekly Meeting',
-        'meeting_link' => 'https://zoom.us/j/123456789'
+        'meeting_link' => 'https://zoom.us/j/123456789',
     ]);
 });
 

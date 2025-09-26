@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\Client;
-use App\Models\Event;
 use App\Models\EmailJob;
+use App\Models\Event;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

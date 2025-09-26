@@ -1,8 +1,8 @@
 <?php
 
+use App\Models\Client;
 use App\Models\EmailJob;
 use App\Models\Event;
-use App\Models\Client;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -88,7 +88,7 @@ test('email job can be marked as failed', function () {
 test('email job can be retried', function () {
     $emailJob = EmailJob::factory()->create([
         'status' => 'failed',
-        'attempts' => 2
+        'attempts' => 2,
     ]);
 
     $emailJob->retry();
@@ -129,7 +129,7 @@ test('email job scope for jobs due to be sent', function () {
         'status' => 'pending',
         'scheduled_date' => now()->subDay()->format('Y-m-d'),
         'recipient_email' => $client->email,
-        'subject' => 'Test Subject'
+        'subject' => 'Test Subject',
     ]);
     $yesterday->save();
 
@@ -140,7 +140,7 @@ test('email job scope for jobs due to be sent', function () {
         'status' => 'pending',
         'scheduled_date' => now()->addDay()->format('Y-m-d'),
         'recipient_email' => $client->email,
-        'subject' => 'Test Subject'
+        'subject' => 'Test Subject',
     ]);
     $tomorrow->save();
 
@@ -151,7 +151,7 @@ test('email job scope for jobs due to be sent', function () {
         'status' => 'pending',
         'scheduled_date' => now()->format('Y-m-d'),
         'recipient_email' => $client->email,
-        'subject' => 'Test Subject'
+        'subject' => 'Test Subject',
     ]);
     $today->save();
 
@@ -172,7 +172,7 @@ test('email job tracks processing metadata', function () {
     $emailJob->updateMetadata([
         'message_id' => 'abc123',
         'provider' => 'sendgrid',
-        'response_code' => 200
+        'response_code' => 200,
     ]);
 
     expect($emailJob->fresh()->metadata)->not->toBeNull()
@@ -184,7 +184,7 @@ test('post event emails wait for attendance update', function () {
     $emailJob = EmailJob::factory()->create([
         'event_id' => $event->id,
         'email_type' => 'success',
-        'status' => 'pending'
+        'status' => 'pending',
     ]);
 
     expect($emailJob->shouldWaitForAttendance())->toBeTrue();

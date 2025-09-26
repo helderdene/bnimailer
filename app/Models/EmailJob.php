@@ -168,7 +168,7 @@ class EmailJob extends Model
     {
         // Post-event emails (success/no_show) should wait for attendance update
         if (in_array($this->email_type, ['success', 'no_show'])) {
-            return !$this->event->attendance_updated;
+            return ! $this->event->attendance_updated;
         }
 
         return false;

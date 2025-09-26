@@ -2,10 +2,9 @@
 
 namespace App\Services;
 
-use App\Models\Event;
 use App\Models\Client;
 use App\Models\EmailJob;
-use Carbon\Carbon;
+use App\Models\Event;
 use Illuminate\Support\Facades\DB;
 
 class EventService
@@ -91,7 +90,7 @@ class EventService
      */
     public function processPostEventEmails(Event $event): void
     {
-        if (!$event->attendance_updated) {
+        if (! $event->attendance_updated) {
             return;
         }
 
@@ -134,7 +133,7 @@ class EventService
 
         $result = [];
         foreach ($stats as $stat) {
-            if (!isset($result[$stat->email_type])) {
+            if (! isset($result[$stat->email_type])) {
                 $result[$stat->email_type] = [
                     'pending' => 0,
                     'sent' => 0,

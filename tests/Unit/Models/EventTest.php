@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Event;
 use App\Models\Client;
 use App\Models\EmailJob;
+use App\Models\Event;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -82,7 +82,7 @@ test('event status can be updated with cascading effects', function () {
     $event = Event::factory()->create(['status' => 'active']);
     $emailJobs = EmailJob::factory()->count(3)->create([
         'event_id' => $event->id,
-        'status' => 'pending'
+        'status' => 'pending',
     ]);
 
     $event->updateStatus('cancelled');
@@ -106,7 +106,7 @@ test('event tracks attendance status', function () {
 
     $event->updateAttendance([
         'attended' => [1, 2, 3],
-        'did_not_attend' => [4, 5]
+        'did_not_attend' => [4, 5],
     ]);
 
     expect($event->fresh()->attendance_updated)->toBeTrue()
@@ -118,7 +118,7 @@ test('event activity log records changes', function () {
 
     $event->logActivity('status_changed', [
         'from' => 'active',
-        'to' => 'completed'
+        'to' => 'completed',
     ]);
 
     expect($event->activities)->toHaveCount(1)

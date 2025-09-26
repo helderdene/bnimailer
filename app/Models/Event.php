@@ -115,7 +115,7 @@ class Event extends Model
         // Log the status change
         $this->logActivity('status_changed', [
             'from' => $this->getOriginal('status'),
-            'to' => $status
+            'to' => $status,
         ]);
     }
 
@@ -133,14 +133,14 @@ class Event extends Model
     public function updateAttendance(array $attendance): void
     {
         // Update clients who attended
-        if (!empty($attendance['attended'])) {
+        if (! empty($attendance['attended'])) {
             $this->clients()
                 ->whereIn('id', $attendance['attended'])
                 ->update(['attendance_status' => 'attended']);
         }
 
         // Update clients who did not attend
-        if (!empty($attendance['did_not_attend'])) {
+        if (! empty($attendance['did_not_attend'])) {
             $this->clients()
                 ->whereIn('id', $attendance['did_not_attend'])
                 ->update(['attendance_status' => 'did_not_attend']);
@@ -212,8 +212,9 @@ class Event extends Model
      */
     public function getFormattedDateTimeAttribute(): string
     {
-        $date = Carbon::parse($this->event_date->format('Y-m-d') . ' ' . $this->event_time);
-        return $date->format('F j, Y g:i A') . ' ' . $this->timezone;
+        $date = Carbon::parse($this->event_date->format('Y-m-d').' '.$this->event_time);
+
+        return $date->format('F j, Y g:i A').' '.$this->timezone;
     }
 
     /**

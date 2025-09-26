@@ -20,6 +20,16 @@ Route::middleware([
         Route::view('/{event}', 'events.show')->name('show');
         Route::view('/{event}/register', 'events.register')->name('register');
         Route::view('/{event}/participants', 'events.participants')->name('participants');
+        Route::get('/{event}/participants/export', function ($eventId) {
+            $event = \App\Models\Event::findOrFail($eventId);
+            $service = app(\App\Services\ParticipantService::class);
+            $csv = $service->exportToCsv($event);
+
+            return response($csv, 200, [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="participants-'.$event->id.'.csv"',
+            ]);
+        })->name('participants.export');
     });
 });
 

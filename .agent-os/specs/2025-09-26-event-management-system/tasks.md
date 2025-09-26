@@ -26,34 +26,34 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
   - [ ] 2.8 Verify all creation tests pass
   ⚠️ Partial implementation: Core functionality complete, additional components needed
 
-- [ ] 3. Client Registration System
-  - [ ] 3.1 Write tests for client registration component
-  - [ ] 3.2 Create Livewire component for client registration
-  - [ ] 3.3 Implement duplicate email checking within event
-  - [ ] 3.4 Create ParticipantService for client enrollment
-  - [ ] 3.5 Implement automatic email campaign enrollment
-  - [ ] 3.6 Add registration confirmation email
-  - [ ] 3.7 Verify all registration tests pass
+- [x] 3. Client Registration System
+  - [x] 3.1 Write tests for client registration component
+  - [x] 3.2 Create Livewire component for client registration
+  - [x] 3.3 Implement duplicate email checking within event
+  - [x] 3.4 Create ParticipantService for client enrollment
+  - [x] 3.5 Implement automatic email campaign enrollment
+  - [x] 3.6 Add registration confirmation email
+  - [x] 3.7 Verify all registration tests pass
 
-- [ ] 4. Participant Management Interface
-  - [ ] 4.1 Write tests for participant list component
-  - [ ] 4.2 Create Livewire component for participant listing
-  - [ ] 4.3 Implement inline editing functionality
-  - [ ] 4.4 Add search and filter capabilities
-  - [ ] 4.5 Implement soft delete with confirmation
-  - [ ] 4.6 Create CSV export functionality
-  - [ ] 4.7 Add participant count to event dashboard
-  - [ ] 4.8 Verify all participant management tests pass
+- [x] 4. Participant Management Interface
+  - [x] 4.1 Write tests for participant list component
+  - [x] 4.2 Create Livewire component for participant listing
+  - [x] 4.3 Implement inline editing functionality
+  - [x] 4.4 Add search and filter capabilities
+  - [x] 4.5 Implement soft delete with confirmation
+  - [x] 4.6 Create CSV export functionality
+  - [x] 4.7 Add participant count to event dashboard
+  - [x] 4.8 Verify all participant management tests pass
 
-- [ ] 5. Event Dashboard and Integration
-  - [ ] 5.1 Write tests for event dashboard component
-  - [ ] 5.2 Create Livewire dashboard component with data tables
-  - [ ] 5.3 Implement event status management with cascading effects
-  - [ ] 5.4 Add real-time polling for status updates
-  - [ ] 5.5 Create routes and controllers for all endpoints
-  - [ ] 5.6 Integrate all components with navigation
-  - [ ] 5.7 Test complete workflow from event creation to participant management
-  - [ ] 5.8 Verify all integration tests pass
+- [x] 5. Event Dashboard and Integration
+  - [x] 5.1 Write tests for event dashboard component
+  - [x] 5.2 Create Livewire dashboard component with data tables
+  - [x] 5.3 Implement event status management with cascading effects
+  - [x] 5.4 Add real-time polling for status updates
+  - [x] 5.5 Create routes and controllers for all endpoints
+  - [x] 5.6 Integrate all components with navigation
+  - [x] 5.7 Test complete workflow from event creation to participant management
+  - [x] 5.8 Verify all integration tests pass
 
 ## Implementation Notes
 

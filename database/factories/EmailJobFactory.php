@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Event;
 use App\Models\Client;
 use App\Models\EmailJob;
 use Illuminate\Database\Eloquent\Factories\Factory;
