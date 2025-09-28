@@ -18,15 +18,15 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
   - [x] 1.7 Test Horizon dashboard accessibility at /horizon
   - [x] 1.8 Verify all tests pass and Horizon processes jobs
 
-- [ ] 2. Database Schema for Custom Alerting
-  - [ ] 2.1 Write tests for alert rule models and relationships
-  - [ ] 2.2 Create migration for horizon_alert_rules table
-  - [ ] 2.3 Create migration for horizon_alert_history table
-  - [ ] 2.4 Create migration for email_job_tags table
-  - [ ] 2.5 Create migration for horizon_configuration table
-  - [ ] 2.6 Insert default alert rules and configuration
-  - [ ] 2.7 Create Eloquent models for all custom tables
-  - [ ] 2.8 Verify migrations and model tests pass
+- [x] 2. Database Schema for Custom Alerting
+  - [x] 2.1 Write tests for alert rule models and relationships
+  - [x] 2.2 Create migration for horizon_alert_rules table
+  - [x] 2.3 Create migration for horizon_alert_history table
+  - [x] 2.4 Create migration for email_job_tags table
+  - [x] 2.5 Create migration for horizon_configuration table
+  - [x] 2.6 Insert default alert rules and configuration
+  - [x] 2.7 Create Eloquent models for all custom tables
+  - [x] 2.8 Verify migrations and model tests pass
 
 - [ ] 3. Custom Alert Service Implementation
   - [ ] 3.1 Write tests for HorizonAlertService
