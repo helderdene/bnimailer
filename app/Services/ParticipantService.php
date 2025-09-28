@@ -109,8 +109,18 @@ class ParticipantService
                 $client->markAsDidNotAttend();
             }
 
+            // Mark event attendance as updated if this is the first attendance change
+            $event = $client->event;
+            if (!$event->attendance_updated) {
+                $event->update([
+                    'attendance_updated' => true,
+                    'attendance_updated_at' => now(),
+                    'attendance_recorded_at' => now(),
+                ]);
+            }
+
             // Log the change
-            $client->event->logActivity('attendance_updated', [
+            $event->logActivity('attendance_updated', [
                 'client_id' => $client->id,
                 'client_name' => $client->name,
                 'from_status' => $oldStatus,

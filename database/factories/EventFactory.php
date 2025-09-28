@@ -16,23 +16,25 @@ class EventFactory extends Factory
      */
     public function definition(): array
     {
-        // Generate a future Tuesday date
+        // Generate a future date (any day of the week)
         $date = fake()->dateTimeBetween('+1 week', '+3 months');
-        while ($date->format('N') != 2) { // 2 is Tuesday
-            $date->modify('+1 day');
-        }
 
         return [
             'name' => 'Weekly Team Meeting - '.fake()->company(),
             'event_date' => $date->format('Y-m-d'),
             'event_time' => fake()->randomElement(['09:00:00', '14:00:00', '16:00:00']),
-            'timezone' => fake()->randomElement(['America/New_York', 'America/Chicago', 'America/Los_Angeles']),
+            'timezone' => fake()->randomElement(['Asia/Manila', 'Asia/Singapore', 'Asia/Tokyo', 'Asia/Shanghai']),
             'meeting_link' => 'https://zoom.us/j/'.fake()->numerify('#########'),
             'description' => fake()->paragraph(),
             'status' => 'active',
             'attendance_updated' => false,
             'attendance_updated_at' => null,
             'max_participants' => fake()->optional()->numberBetween(10, 100),
+            'is_recurring' => false,
+            'recurrence_pattern' => null,
+            'recurrence_end_date' => null,
+            'parent_event_id' => null,
+            'cancellation_reason' => null,
         ];
     }
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Event extends Model
@@ -29,6 +30,15 @@ class Event extends Model
         'max_participants',
         'email_campaign_enabled',
         'attendance_recorded_at',
+        'is_recurring',
+        'recurrence_pattern',
+        'recurrence_end_date',
+        'parent_event_id',
+        'is_cancelled',
+        'cancellation_reason',
+        'cancelled_at',
+        'modification_history',
+        'last_modified_at',
     ];
 
     /**
@@ -44,6 +54,11 @@ class Event extends Model
             'attendance_updated_at' => 'datetime',
             'email_campaign_enabled' => 'boolean',
             'attendance_recorded_at' => 'datetime',
+            'recurrence_end_date' => 'date',
+            'is_cancelled' => 'boolean',
+            'cancelled_at' => 'datetime',
+            'modification_history' => 'array',
+            'last_modified_at' => 'datetime',
         ];
     }
 
@@ -85,6 +100,46 @@ class Event extends Model
     public function emailLogs(): HasMany
     {
         return $this->hasMany(EmailLog::class);
+    }
+
+    /**
+     * Get the parent event (for recurring child events).
+     */
+    public function parentEvent(): BelongsTo
+    {
+        return $this->belongsTo(Event::class, 'parent_event_id');
+    }
+
+    /**
+     * Get the child events (for recurring parent events).
+     */
+    public function childEvents(): HasMany
+    {
+        return $this->hasMany(Event::class, 'parent_event_id');
+    }
+
+    /**
+     * Check if this is a recurring event.
+     */
+    public function isRecurring(): bool
+    {
+        return $this->recurrence_pattern !== 'none' && $this->recurrence_pattern !== null;
+    }
+
+    /**
+     * Check if this is a parent event.
+     */
+    public function isParentEvent(): bool
+    {
+        return $this->isRecurring() && $this->parent_event_id === null;
+    }
+
+    /**
+     * Check if this is a child event.
+     */
+    public function isChildEvent(): bool
+    {
+        return $this->parent_event_id !== null;
     }
 
     /**
@@ -261,5 +316,21 @@ class Event extends Model
     {
         return $query->where('event_date', '<', now()->toDateString())
             ->orderBy('event_date', 'desc');
+    }
+
+    /**
+     * Scope for non-cancelled events.
+     */
+    public function scopeNotCancelled($query)
+    {
+        return $query->where('is_cancelled', false);
+    }
+
+    /**
+     * Scope for cancelled events.
+     */
+    public function scopeCancelled($query)
+    {
+        return $query->where('is_cancelled', true);
     }
 }

@@ -29,6 +29,8 @@ new class extends Component {
         $this->event = $event;
     }
 
+    protected $listeners = ['clients-imported' => '$refresh'];
+
     public function updateAttendance(int $clientId, string $status, ParticipantService $service)
     {
         $client = Client::findOrFail($clientId);
@@ -433,6 +435,12 @@ new class extends Component {
                 </p>
             </div>
             <div class="flex gap-3">
+                <livewire:clients.bulk-import :event="$event" />
+                <button onclick="window.location.href='/events/{{ $event->id }}/register'"
+                    class="px-4 py-2 bg-indigo-100 text-indigo-700 font-medium rounded-lg hover:bg-indigo-200 transition-all duration-200 flex items-center gap-2 text-sm">
+                    <flux:icon name="user-plus" class="w-4 h-4" />
+                    Add Single
+                </button>
                 <button onclick="window.location.href='/events/{{ $event->id }}/emails'"
                     class="px-4 py-2 bg-purple-100 text-purple-700 font-medium rounded-lg hover:bg-purple-200 transition-all duration-200 flex items-center gap-2 text-sm">
                     <flux:icon name="envelope" class="w-4 h-4" />

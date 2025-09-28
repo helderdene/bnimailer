@@ -163,7 +163,7 @@ new class extends Component {
             </div>
         </div>
 
-        @if($overallMetrics['total_events'] > 0)
+        @if(isset($overallMetrics['total_events']) && $overallMetrics['total_events'] > 0)
             <!-- Overall Metrics -->
             <div class="mb-8">
                 <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Overall Metrics</h2>
@@ -366,7 +366,7 @@ new class extends Component {
                     if (attendanceCtx) {
                         this.attendanceChart = new Chart(attendanceCtx, {
                             type: 'line',
-                            data: @json($chartData),
+                            data: @json($chartData ?? []),
                             options: {
                                 responsive: true,
                                 maintainAspectRatio: false,
@@ -404,7 +404,7 @@ new class extends Component {
                     if (participantCtx) {
                         this.participantChart = new Chart(participantCtx, {
                             type: 'line',
-                            data: @json($participantChartData),
+                            data: @json($participantChartData ?? []),
                             options: {
                                 responsive: true,
                                 maintainAspectRatio: false,
@@ -431,12 +431,12 @@ new class extends Component {
                     // Re-fetch data and update charts
                     setTimeout(() => {
                         if (this.attendanceChart) {
-                            this.attendanceChart.data = @json($chartData);
+                            this.attendanceChart.data = @json($chartData ?? []);
                             this.attendanceChart.update();
                         }
 
                         if (this.participantChart) {
-                            this.participantChart.data = @json($participantChartData);
+                            this.participantChart.data = @json($participantChartData ?? []);
                             this.participantChart.update();
                         }
                     }, 100);

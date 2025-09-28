@@ -434,11 +434,16 @@ new class extends Component {
                 </h1>
                 <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm">Manage your events and track participant engagement</p>
             </div>
-            <div class="flex gap-3">
+            <div class="flex gap-3 flex-wrap">
                 <button onclick="window.location.href='/events/create'"
                     class="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-medium rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2 text-sm">
                     <flux:icon name="plus" class="w-4 h-4" />
                     Create Event
+                </button>
+                <button onclick="window.location.href='/events/recurring'"
+                    class="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-medium rounded-lg hover:from-emerald-700 hover:to-teal-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2 text-sm">
+                    <flux:icon name="arrow-path" class="w-4 h-4" />
+                    Create Recurring
                 </button>
             </div>
         </div>
@@ -529,7 +534,10 @@ new class extends Component {
                                                 {{ substr($event->name, 0, 1) }}
                                             </div>
                                             <div>
-                                                <div class="font-semibold text-gray-900">{{ $event->name }}</div>
+                                                <a href="/events/{{ $event->id }}"
+                                                   class="font-semibold text-gray-900 hover:text-indigo-600 transition-colors duration-200">
+                                                    {{ $event->name }}
+                                                </a>
                                                 @if($event->max_participants)
                                                     <div class="text-xs text-gray-500 mt-1">
                                                         Max capacity: {{ $event->max_participants }}
@@ -608,6 +616,11 @@ new class extends Component {
                                     </td>
                                     <td class="text-right">
                                         <div class="flex items-center justify-end gap-1">
+                                            <button onclick="window.location.href='/events/{{ $event->id }}'"
+                                                class="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                title="View Details">
+                                                <flux:icon name="eye" class="w-4 h-4" />
+                                            </button>
                                             <button wire:navigate href="/events/{{ $event->id }}/participants"
                                                 class="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                                                 title="View Participants">

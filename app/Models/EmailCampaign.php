@@ -25,6 +25,7 @@ class EmailCampaign extends Model
         'scheduled_at',
         'processed_at',
         'error_message',
+        'metadata',
     ];
 
     /**
@@ -37,6 +38,7 @@ class EmailCampaign extends Model
         return [
             'scheduled_at' => 'datetime',
             'processed_at' => 'datetime',
+            'metadata' => 'array',
         ];
     }
 

@@ -9,7 +9,7 @@
             <flux:sidebar sticky stashable class="w-64 flex-shrink-0 border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 z-40 h-screen flex flex-col">
                 <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
-                <a href="{{ route('dashboard') }}" class="me-5 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>
+                <a href="{{ route('dashboard') }}" class="block px-4 py-4" wire:navigate>
                     <x-app-logo />
                 </a>
 
@@ -17,14 +17,16 @@
                     <flux:navlist.group :heading="__('Platform')">
                         <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
                         <flux:navlist.item icon="calendar" :href="route('events.index')" :current="request()->routeIs('events.*')" wire:navigate>{{ __('Events') }}</flux:navlist.item>
-                        <flux:navlist.item icon="check-circle" :href="route('events.attendance')" :current="request()->routeIs('events.attendance')" wire:navigate>{{ __('Record Attendance') }}</flux:navlist.item>
-                        <flux:navlist.item icon="clock" :href="route('attendance.history')" :current="request()->routeIs('attendance.history')" wire:navigate>{{ __('Attendance History') }}</flux:navlist.item>
-                        <flux:navlist.item icon="chart-bar" :href="route('attendance.analytics')" :current="request()->routeIs('attendance.analytics')" wire:navigate>{{ __('Analytics Dashboard') }}</flux:navlist.item>
+                        {{-- <flux:navlist.item icon="check-circle" :href="route('events.attendance')" :current="request()->routeIs('events.attendance')" wire:navigate>{{ __('Record Attendance') }}</flux:navlist.item> --}}
+                        {{-- <flux:navlist.item icon="clock" :href="route('attendance.history')" :current="request()->routeIs('attendance.history')" wire:navigate>{{ __('Attendance History') }}</flux:navlist.item> --}}
+                        {{-- <flux:navlist.item icon="chart-bar" :href="route('attendance.analytics')" :current="request()->routeIs('attendance.analytics')" wire:navigate>{{ __('Analytics Dashboard') }}</flux:navlist.item> --}}
                     </flux:navlist.group>
 
                     <flux:navlist.group :heading="__('Email Campaigns')">
                         <flux:navlist.item icon="envelope" :href="route('campaigns.dashboard')" :current="request()->routeIs('campaigns.dashboard')" wire:navigate>{{ __('Campaigns') }}</flux:navlist.item>
+                        <flux:navlist.item icon="document-duplicate" :href="route('templates.index')" :current="request()->routeIs('templates.*')" wire:navigate>{{ __('Email Templates') }}</flux:navlist.item>
                         <flux:navlist.item icon="document-text" :href="route('campaigns.logs')" :current="request()->routeIs('campaigns.logs')" wire:navigate>{{ __('Email Logs') }}</flux:navlist.item>
+                        {{-- <flux:navlist.item icon="chart-pie" :href="route('analytics.dashboard')" :current="request()->routeIs('analytics.*')" wire:navigate>{{ __('Email Analytics') }}</flux:navlist.item> --}}
                     </flux:navlist.group>
                 </flux:navlist>
 

@@ -18,7 +18,7 @@ new class extends Component {
     public string $event_time = '14:00';
 
     #[Validate('required|string|timezone')]
-    public string $timezone = 'America/New_York';
+    public string $timezone = 'Asia/Manila';
 
     #[Validate('required|url|max:500')]
     public string $meeting_link = '';
@@ -40,11 +40,7 @@ new class extends Component {
 
         $this->validate();
 
-        // Additional validation for Tuesday
-        if (!$this->isValidTuesday($this->event_date)) {
-            $this->addError('event_date', 'Events can only be scheduled on Tuesdays.');
-            return;
-        }
+        // Removed Tuesday restriction - any date is now allowed
 
         // Additional validation for future date
         if (!$this->isFutureDate($this->event_date)) {
@@ -88,10 +84,6 @@ new class extends Component {
         $this->redirect('/events', navigate: true);
     }
 
-    protected function isValidTuesday(string $date): bool
-    {
-        return Carbon::parse($date)->isTuesday();
-    }
 
     protected function isFutureDate(string $date): bool
     {
@@ -100,30 +92,24 @@ new class extends Component {
 
     public function updatedEventDate($value)
     {
-        if ($value && !$this->isValidTuesday($value)) {
-            $this->addError('event_date', 'Please select a Tuesday.');
-        }
+        // Date validation is handled by the validation rules
     }
 
     public function with(): array
     {
-        // Generate array of available Tuesdays for the next 3 months
-        $tuesdays = [];
-        $start = now()->next('Tuesday');
-        $end = now()->addMonths(3);
-
-        while ($start <= $end) {
-            $tuesdays[] = $start->format('Y-m-d');
-            $start = $start->addWeek();
-        }
-
         return [
-            'availableTuesdays' => $tuesdays,
             'timezones' => [
-                'America/New_York' => 'Eastern Time',
-                'America/Chicago' => 'Central Time',
-                'America/Denver' => 'Mountain Time',
-                'America/Los_Angeles' => 'Pacific Time',
+                'Asia/Manila' => 'Philippine Standard Time (PST)',
+                'Asia/Singapore' => 'Singapore Time (SGT)',
+                'Asia/Tokyo' => 'Japan Standard Time (JST)',
+                'Asia/Shanghai' => 'China Standard Time (CST)',
+                'Asia/Kolkata' => 'India Standard Time (IST)',
+                'Europe/London' => 'Greenwich Mean Time (GMT)',
+                'Europe/Paris' => 'Central European Time (CET)',
+                'America/New_York' => 'Eastern Time (ET)',
+                'America/Chicago' => 'Central Time (CT)',
+                'America/Denver' => 'Mountain Time (MT)',
+                'America/Los_Angeles' => 'Pacific Time (PT)',
                 'America/Phoenix' => 'Arizona Time',
                 'America/Anchorage' => 'Alaska Time',
                 'Pacific/Honolulu' => 'Hawaii Time',
@@ -421,7 +407,7 @@ new class extends Component {
                 <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
                     Create New Event
                 </h1>
-                <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm">Schedule a new Tuesday meeting event with automated email campaigns</p>
+                <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm">Schedule a new meeting event with automated email campaigns</p>
             </div>
             <button onclick="window.location.href='/events'"
                 class="px-4 py-2 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-all duration-200 flex items-center gap-2 text-sm">
@@ -464,20 +450,16 @@ new class extends Component {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="form-field">
                         <label class="form-label" for="event_date">Event Date *</label>
-                        <select
+                        <input
                             wire:model.live="event_date"
                             id="event_date"
-                            class="modern-select"
+                            type="date"
+                            class="modern-input"
+                            min="{{ now()->addDay()->format('Y-m-d') }}"
+                            max="{{ now()->addMonths(6)->format('Y-m-d') }}"
                             required
-                        >
-                            <option value="">Select a Tuesday</option>
-                            @foreach($availableTuesdays as $date)
-                                <option value="{{ $date }}">
-                                    {{ \Carbon\Carbon::parse($date)->format('F j, Y') }} (Tuesday)
-                                </option>
-                            @endforeach
-                        </select>
-                        <div class="form-description">Events can only be scheduled on Tuesdays</div>
+                        />
+                        <div class="form-description">Select any date for your event</div>
                         @error('event_date')
                             <div class="form-error">
                                 <flux:icon name="exclamation-circle" class="w-4 h-4" />

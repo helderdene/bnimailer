@@ -97,14 +97,19 @@ class AttendanceBasedEmailJob implements ShouldQueue
                 return;
             }
 
-            // Verify attendance status matches email type
-            if (!$this->isCorrectEmailTypeForAttendance()) {
-                $this->emailLog->update([
-                    'status' => 'cancelled',
-                    'error_message' => 'Email type does not match attendance status',
-                ]);
-                Log::info("Cancelled email {$this->emailLog->id}: type mismatch with attendance");
-                return;
+            // For attendance_based emails, determine the appropriate email based on attendance status
+            if ($this->emailLog->email_type === 'attendance_based') {
+                // This is fine - we'll send the appropriate email based on attendance status
+            } else {
+                // Verify attendance status matches email type for specific types
+                if (!$this->isCorrectEmailTypeForAttendance()) {
+                    $this->emailLog->update([
+                        'status' => 'cancelled',
+                        'error_message' => 'Email type does not match attendance status',
+                    ]);
+                    Log::info("Cancelled email {$this->emailLog->id}: type mismatch with attendance");
+                    return;
+                }
             }
 
             // Send appropriate email based on type
@@ -167,7 +172,9 @@ class AttendanceBasedEmailJob implements ShouldQueue
         $client = $this->emailLog->client;
         $event = $this->emailLog->event;
 
-        if ($this->emailLog->email_type === 'attendance_thank_you') {
+        // Determine which email to send based on email type or attendance status
+        if ($this->emailLog->email_type === 'attendance_thank_you' ||
+            ($this->emailLog->email_type === 'attendance_based' && $client->attendance_status === 'attended')) {
             $mailable = new AttendanceThankYouEmail($client, $event);
         } else {
             $mailable = new AttendanceMissedEmail($client, $event);

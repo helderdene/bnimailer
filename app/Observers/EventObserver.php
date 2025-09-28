@@ -13,11 +13,8 @@ class EventObserver
      */
     public function created(Event $event): void
     {
-        // Only create campaigns if email_campaign_enabled is true
-        if (!$event->email_campaign_enabled) {
-            return;
-        }
-
+        // Always create campaigns when an event is created
+        // This ensures campaigns are ready when participants register
         $this->createEmailCampaigns($event);
     }
 

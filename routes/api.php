@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailLogController;
+use App\Http\Controllers\Api\EmailAnalyticsController;
+use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EventAttendanceController;
+use App\Http\Controllers\Api\RecurringEventController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +38,46 @@ Route::middleware('auth')->group(function () {
 
     // Event Attendance
     Route::post('/events/{event}/record-attendance', [EventAttendanceController::class, 'recordAttendance']);
+
+    // Recurring Events API
+    Route::prefix('events')->name('api.events.')->group(function () {
+        Route::post('/recurring', [RecurringEventController::class, 'createRecurring'])->name('recurring.create');
+        Route::put('/{event}/modify', [RecurringEventController::class, 'modifyEvent'])->name('modify');
+        Route::post('/{event}/cancel', [RecurringEventController::class, 'cancelEvent'])->name('cancel');
+    });
+
+    // Email Analytics API
+    Route::prefix('analytics')->name('api.analytics.')->group(function () {
+        Route::get('/global', [EmailAnalyticsController::class, 'globalStatistics'])->name('global');
+        Route::get('/event/{event}', [EmailAnalyticsController::class, 'eventStatistics'])->name('event');
+        Route::get('/campaign/{campaign}', [EmailAnalyticsController::class, 'campaignStatistics'])->name('campaign');
+        Route::get('/participant/{client}', [EmailAnalyticsController::class, 'participantEngagement'])->name('participant');
+        Route::post('/track/open', [EmailAnalyticsController::class, 'trackOpen'])->name('track.open');
+        Route::post('/track/click', [EmailAnalyticsController::class, 'trackClick'])->name('track.click');
+        Route::post('/track/delivery', [EmailAnalyticsController::class, 'trackDelivery'])->name('track.delivery');
+        Route::post('/report', [EmailAnalyticsController::class, 'generateReport'])->name('report');
+        Route::get('/performance-by-time', [EmailAnalyticsController::class, 'performanceByTime'])->name('performance-by-time');
+        Route::get('/by-type', [EmailAnalyticsController::class, 'statisticsByType'])->name('by-type');
+        Route::get('/top-performing', [EmailAnalyticsController::class, 'topPerformingEmails'])->name('top-performing');
+        Route::get('/failed', [EmailAnalyticsController::class, 'failedEmails'])->name('failed');
+        Route::post('/clear-cache', [EmailAnalyticsController::class, 'clearCache'])->name('clear-cache');
+    });
+
+    // Email Templates API
+    Route::prefix('templates')->name('api.templates.')->group(function () {
+        Route::get('/', [EmailTemplateController::class, 'index'])->name('index');
+        Route::get('/variables', [EmailTemplateController::class, 'variables'])->name('variables');
+        Route::get('/types', [EmailTemplateController::class, 'types'])->name('types');
+        Route::get('/type/{type}', [EmailTemplateController::class, 'getByType'])->name('by-type');
+        Route::get('/{template}', [EmailTemplateController::class, 'show'])->name('show');
+        Route::post('/', [EmailTemplateController::class, 'store'])->name('store');
+        Route::put('/{template}', [EmailTemplateController::class, 'update'])->name('update');
+        Route::delete('/{template}', [EmailTemplateController::class, 'destroy'])->name('destroy');
+        Route::post('/{template}/clone', [EmailTemplateController::class, 'clone'])->name('clone');
+        Route::post('/{template}/preview', [EmailTemplateController::class, 'preview'])->name('preview');
+        Route::post('/{template}/send-test', [EmailTemplateController::class, 'sendTest'])->name('send-test');
+        Route::post('/{template}/toggle-status', [EmailTemplateController::class, 'toggleStatus'])->name('toggle-status');
+    });
 
     // Attendance API endpoints with rate limiting
     Route::prefix('attendance')->name('api.attendance.')->middleware('throttle:60,1')->group(function () {

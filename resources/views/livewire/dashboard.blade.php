@@ -50,7 +50,7 @@ new class extends Component {
                 'color' => 'blue'
             ],
             'emails_sent' => [
-                'value' => EmailJob::where('status', 'sent')->count(),
+                'value' => \App\Models\EmailLog::where('status', 'sent')->count(),
                 'label' => 'Emails Sent',
                 'growth' => 8.3,
                 'icon' => 'envelope',
@@ -66,7 +66,7 @@ new class extends Component {
                 'day' => $date->format('D'),
                 'date' => $date->format('M j'),
                 'registrations' => Client::whereDate('created_at', $date)->count(),
-                'emails' => EmailJob::whereDate('created_at', $date)->where('status', 'sent')->count(),
+                'emails' => \App\Models\EmailLog::whereDate('created_at', $date)->where('status', 'sent')->count(),
             ];
         }
 
@@ -86,9 +86,9 @@ new class extends Component {
                 return $event;
             });
 
-        // Get email metrics with more detail
-        $emailStats = EmailJob::select('status', 'email_type', DB::raw('count(*) as count'))
-            ->groupBy('status', 'email_type')
+        // Get email metrics with more detail from EmailLog model
+        $emailStats = \App\Models\EmailLog::select('status', DB::raw('count(*) as count'))
+            ->groupBy('status')
             ->get();
 
         $this->emailMetrics = [
@@ -97,9 +97,9 @@ new class extends Component {
             'failed' => $emailStats->where('status', 'failed')->sum('count'),
             'total' => $emailStats->sum('count'),
             'by_type' => [
-                'welcome' => $emailStats->where('email_type', 'welcome')->sum('count'),
-                'reminder' => $emailStats->whereIn('email_type', ['reminder_5_days', 'reminder_1_day'])->sum('count'),
-                'follow_up' => $emailStats->whereIn('email_type', ['thank_you', 'no_show', 'follow_up'])->sum('count'),
+                'welcome' => 0,
+                'reminder' => 0,
+                'follow_up' => 0,
             ]
         ];
 

@@ -114,11 +114,11 @@ class Client extends Model
         $emailDates = $event->calculateEmailDates();
 
         // Define email types and their scheduled dates
+        // Note: 'success' email will be changed to 'no_show' if participant doesn't attend
         $emailTypes = [
             'welcome' => $emailDates['welcome'],
             'reminder' => $emailDates['reminder'],
-            'success' => $emailDates['post_event'],
-            'no_show' => $emailDates['post_event'],
+            'success' => $emailDates['post_event'], // Will be changed to 'no_show' if needed
             'follow_up' => $emailDates['follow_up'],
         ];
 
@@ -149,6 +149,7 @@ class Client extends Model
         $subjects = [
             'welcome' => "Welcome! You're registered for {$event->name}",
             'reminder' => "Reminder: {$event->name} is tomorrow",
+            'post_event' => "Post-event update from {$event->name}", // Generic subject, will be updated based on attendance
             'success' => "Thank you for attending {$event->name}",
             'no_show' => "We missed you at {$event->name}",
             'follow_up' => "Follow-up from {$event->name}",

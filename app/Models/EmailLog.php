@@ -26,6 +26,11 @@ class EmailLog extends Model
         'subject',
         'status',
         'sent_at',
+        'delivered_at',
+        'opened_at',
+        'clicked_at',
+        'open_count',
+        'click_count',
         'failed_at',
         'error_message',
         'metadata',
@@ -40,6 +45,9 @@ class EmailLog extends Model
     {
         return [
             'sent_at' => 'datetime',
+            'delivered_at' => 'datetime',
+            'opened_at' => 'datetime',
+            'clicked_at' => 'datetime',
             'failed_at' => 'datetime',
             'metadata' => 'array',
         ];
