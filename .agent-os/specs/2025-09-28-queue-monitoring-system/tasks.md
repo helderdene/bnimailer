@@ -8,15 +8,15 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
 
 ## Tasks
 
-- [ ] 1. Redis and Laravel Horizon Installation
-  - [ ] 1.1 Write tests for Redis connectivity and configuration
-  - [ ] 1.2 Install and configure Redis server locally
-  - [ ] 1.3 Install Laravel Horizon package via Composer
-  - [ ] 1.4 Publish Horizon configuration and assets
-  - [ ] 1.5 Configure queue connection to use Redis driver
-  - [ ] 1.6 Set up Horizon supervisors for different queue priorities
-  - [ ] 1.7 Test Horizon dashboard accessibility at /horizon
-  - [ ] 1.8 Verify all tests pass and Horizon processes jobs
+- [x] 1. Redis and Laravel Horizon Installation
+  - [x] 1.1 Write tests for Redis connectivity and configuration
+  - [x] 1.2 Install and configure Redis server locally
+  - [x] 1.3 Install Laravel Horizon package via Composer
+  - [x] 1.4 Publish Horizon configuration and assets
+  - [x] 1.5 Configure queue connection to use Redis driver
+  - [x] 1.6 Set up Horizon supervisors for different queue priorities
+  - [x] 1.7 Test Horizon dashboard accessibility at /horizon
+  - [x] 1.8 Verify all tests pass and Horizon processes jobs
 
 - [ ] 2. Database Schema for Custom Alerting
   - [ ] 2.1 Write tests for alert rule models and relationships
