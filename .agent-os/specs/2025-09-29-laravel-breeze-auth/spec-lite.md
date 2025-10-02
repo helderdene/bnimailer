@@ -1,0 +1,3 @@
+# Laravel Breeze Authentication - Lite Summary
+
+Replace WorkOS authentication with Laravel Breeze to provide standard email/password authentication including user registration, email verification, password reset, and profile management. Integration will maintain compatibility with existing Flux UI components and preserve current authentication middleware patterns while simplifying the authentication flow for better user experience and reduced external dependencies.

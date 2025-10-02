@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Models\EmailTemplate;
+use App\Models\EmailTemplateDefault;
 use App\Models\Event;
 use App\Models\Client;
+use App\Models\User;
 use App\Mail\TemplatedEmail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Mail;
@@ -20,6 +22,7 @@ class EmailTemplateService
         'participant_name' => 'Name of the participant',
         'participant_email' => 'Email of the participant',
         'event_title' => 'Title of the event',
+        'event_name' => 'Name of the event (alias for event_title)',
         'event_date' => 'Date of the event',
         'event_time' => 'Time of the event',
         'timezone' => 'Event timezone',
@@ -29,13 +32,107 @@ class EmailTemplateService
     ];
 
     /**
-     * Create a new email template.
+     * Get template for a user by type (with user isolation)
+     *
+     * @param string $type
+     * @param User $user
+     * @return EmailTemplate|EmailTemplateDefault|null
+     */
+    public function getTemplateForUser(string $type, User $user)
+    {
+        // First check for user's custom template
+        // Use withoutGlobalScope since we're explicitly passing the user
+        $userTemplate = EmailTemplate::withoutGlobalScope('user')
+                                     ->where('user_id', $user->id)
+                                     ->where('type', $type)
+                                     ->where('is_active', true)
+                                     ->first();
+
+        if ($userTemplate) {
+            return $userTemplate;
+        }
+
+        // Fall back to default template
+        return EmailTemplateDefault::where('type', $type)->first();
+    }
+
+    /**
+     * Customize a template for a user (copy-on-write)
+     *
+     * @param string $type
+     * @param User $user
+     * @param array $customizations
+     * @return EmailTemplate
+     */
+    public function customizeTemplate(string $type, User $user, array $customizations)
+    {
+        // Check if user already has a custom template
+        $existingTemplate = EmailTemplate::where('user_id', $user->id)
+                                        ->where('type', $type)
+                                        ->first();
+
+        if ($existingTemplate) {
+            // Update existing custom template
+            $existingTemplate->update($customizations);
+            return $existingTemplate;
+        }
+
+        // Get the default template
+        $defaultTemplate = EmailTemplateDefault::where('type', $type)->first();
+
+        if (!$defaultTemplate) {
+            throw new \Exception("Default template not found for type: {$type}");
+        }
+
+        // Create a copy for the user
+        $userTemplate = EmailTemplate::create([
+            'user_id' => $user->id,
+            'default_template_id' => $defaultTemplate->id,
+            'name' => $customizations['name'] ?? $defaultTemplate->name . ' (Custom)',
+            'slug' => Str::slug(($customizations['name'] ?? $defaultTemplate->name) . '-' . $user->id . '-' . time()),
+            'type' => $type,
+            'subject' => $customizations['subject'] ?? $defaultTemplate->subject,
+            'body' => $customizations['body'] ?? $defaultTemplate->body,
+            'variables' => $customizations['variables'] ?? $defaultTemplate->variables,
+            'is_active' => $customizations['is_active'] ?? true,
+        ]);
+
+        return $userTemplate;
+    }
+
+    /**
+     * Reset a user's template to default
+     *
+     * @param string $type
+     * @param User $user
+     * @return bool
+     */
+    public function resetToDefault(string $type, User $user)
+    {
+        $userTemplate = EmailTemplate::where('user_id', $user->id)
+                                     ->where('type', $type)
+                                     ->first();
+
+        if ($userTemplate) {
+            return $userTemplate->delete();
+        }
+
+        return true;
+    }
+
+    /**
+     * Create a new email template (legacy support)
      */
     public function createTemplate(array $data): EmailTemplate
     {
+        // Ensure user_id is set
+        if (!isset($data['user_id']) && auth()->check()) {
+            $data['user_id'] = auth()->id();
+        }
+
         // Generate slug if not provided
         if (empty($data['slug'])) {
-            $data['slug'] = EmailTemplate::generateUniqueSlug($data['name']);
+            $data['slug'] = EmailTemplate::generateUniqueSlug($data['name'], $data['user_id'] ?? null);
         }
 
         // Extract variables from content if not provided
@@ -49,13 +146,13 @@ class EmailTemplateService
     }
 
     /**
-     * Update an existing template.
+     * Update an existing template
      */
     public function updateTemplate(EmailTemplate $template, array $data): EmailTemplate
     {
         // Regenerate slug if name changed
         if (isset($data['name']) && $data['name'] !== $template->name && empty($data['slug'])) {
-            $data['slug'] = EmailTemplate::generateUniqueSlug($data['name']);
+            $data['slug'] = EmailTemplate::generateUniqueSlug($data['name'], $template->user_id);
         }
 
         // Update variables if content changed
@@ -74,10 +171,15 @@ class EmailTemplateService
     }
 
     /**
-     * Render a template with variable substitution.
+     * Render a template with variable substitution
      */
-    public function renderTemplate(EmailTemplate $template, Event $event, Client $client, array $additionalData = []): array
+    public function renderTemplate($template, Event $event, Client $client = null, array $additionalData = []): array
     {
+        // Handle both EmailTemplate and EmailTemplateDefault
+        if (!($template instanceof EmailTemplate) && !($template instanceof EmailTemplateDefault)) {
+            throw new \InvalidArgumentException('Template must be an instance of EmailTemplate or EmailTemplateDefault');
+        }
+
         $variables = $this->prepareVariables($event, $client, $additionalData);
 
         $renderedSubject = $this->replaceVariables($template->subject, $variables);
@@ -85,7 +187,11 @@ class EmailTemplateService
 
         // Only process through Blade if there are no undefined variables left
         if (!str_contains($renderedBody, '{{')) {
-            $renderedBody = Blade::render($renderedBody, $variables);
+            try {
+                $renderedBody = Blade::render($renderedBody, $variables);
+            } catch (\Exception $e) {
+                // If Blade fails, just use the replaced content
+            }
         }
 
         return [
@@ -95,7 +201,7 @@ class EmailTemplateService
     }
 
     /**
-     * Prepare variables for template rendering.
+     * Prepare variables for template rendering
      */
     private function prepareVariables(Event $event, Client $client = null, array $additionalData = []): array
     {
@@ -110,7 +216,10 @@ class EmailTemplateService
         // Event variables
         if ($event) {
             $variables['event_title'] = $event->name;
-            $variables['event_date'] = $event->event_date->format('F j, Y');
+            $variables['event_name'] = $event->name; // alias
+            $variables['event_date'] = $event->event_date instanceof Carbon
+                ? $event->event_date->format('F j, Y')
+                : Carbon::parse($event->event_date)->format('F j, Y');
             $variables['event_time'] = Carbon::parse($event->event_time)->format('g:i A');
             $variables['timezone'] = $event->timezone;
             $variables['meeting_link'] = $event->meeting_link ?? '';
@@ -121,7 +230,7 @@ class EmailTemplateService
     }
 
     /**
-     * Replace variables in template content.
+     * Replace variables in template content
      */
     private function replaceVariables(string $content, array $variables): string
     {
@@ -133,7 +242,7 @@ class EmailTemplateService
     }
 
     /**
-     * Validate template syntax.
+     * Validate template syntax
      */
     public function validateTemplate(array $data): array
     {
@@ -159,15 +268,21 @@ class EmailTemplateService
     }
 
     /**
-     * Preview a template with mock data.
+     * Preview a template with mock data (user-aware)
      */
-    public function previewTemplate(EmailTemplate $template, array $mockData = []): array
+    public function previewTemplate($template, array $mockData = []): array
     {
+        // Handle both EmailTemplate and EmailTemplateDefault
+        if (!($template instanceof EmailTemplate) && !($template instanceof EmailTemplateDefault)) {
+            throw new \InvalidArgumentException('Template must be an instance of EmailTemplate or EmailTemplateDefault');
+        }
+
         // Use mock data or generate defaults
         $defaultMockData = [
             'participant_name' => $mockData['participant_name'] ?? 'John Doe',
             'participant_email' => $mockData['participant_email'] ?? 'john.doe@example.com',
             'event_title' => $mockData['event_title'] ?? 'Sample Event',
+            'event_name' => $mockData['event_name'] ?? 'Sample Event',
             'event_date' => $mockData['event_date'] ?? 'January 15, 2025',
             'event_time' => $mockData['event_time'] ?? '2:00 PM',
             'timezone' => $mockData['timezone'] ?? 'EST',
@@ -185,7 +300,36 @@ class EmailTemplateService
     }
 
     /**
-     * Get available variables for a template type.
+     * Get all templates for a user (custom and defaults)
+     *
+     * @param User $user
+     * @return array
+     */
+    public function getAllTemplatesForUser(User $user)
+    {
+        $templates = [];
+
+        // Get all template types
+        $types = EmailTemplateDefault::getTypes();
+
+        foreach ($types as $type => $label) {
+            $template = $this->getTemplateForUser($type, $user);
+
+            if ($template) {
+                $templates[] = [
+                    'type' => $type,
+                    'label' => $label,
+                    'is_custom' => $template instanceof EmailTemplate,
+                    'template' => $template,
+                ];
+            }
+        }
+
+        return $templates;
+    }
+
+    /**
+     * Get available variables for a template type
      */
     public function getAvailableVariables(string $type = null): array
     {
@@ -194,7 +338,7 @@ class EmailTemplateService
     }
 
     /**
-     * Get variable descriptions.
+     * Get variable descriptions
      */
     public function getVariableDescriptions(): array
     {
@@ -202,15 +346,26 @@ class EmailTemplateService
     }
 
     /**
-     * Clone an existing template.
+     * Clone an existing template (user-aware)
      */
     public function cloneTemplate(EmailTemplate $template, string $newName): EmailTemplate
     {
-        return $template->cloneWithName($newName);
+        $newTemplate = $template->replicate();
+        $newTemplate->name = $newName;
+        $newTemplate->slug = Str::slug($newName . '-' . time());
+
+        // Ensure user_id is set
+        if (auth()->check() && !$newTemplate->user_id) {
+            $newTemplate->user_id = auth()->id();
+        }
+
+        $newTemplate->save();
+
+        return $newTemplate;
     }
 
     /**
-     * Deactivate a template.
+     * Deactivate a template
      */
     public function deactivateTemplate(EmailTemplate $template): void
     {
@@ -218,7 +373,7 @@ class EmailTemplateService
     }
 
     /**
-     * Activate a template.
+     * Activate a template
      */
     public function activateTemplate(EmailTemplate $template): void
     {
@@ -226,67 +381,27 @@ class EmailTemplateService
     }
 
     /**
-     * Get template for a specific type.
+     * Get template for a specific type and user
      */
-    public function getTemplateForType(string $type): ?EmailTemplate
+    public function getTemplateForType(string $type, User $user = null): ?EmailTemplate
     {
-        // First try to get active custom template
-        $template = EmailTemplate::active()
-            ->ofType($type)
-            ->where('is_default', false)
-            ->first();
-
-        // If no custom template, get default
-        if (!$template) {
-            $template = EmailTemplate::ofType($type)
-                ->where('is_default', true)
-                ->first();
+        // If no user provided, use authenticated user
+        if (!$user && auth()->check()) {
+            $user = auth()->user();
         }
 
-        // If still no template, create a default one
-        if (!$template) {
-            $template = $this->createDefaultTemplate($type);
+        if ($user) {
+            return $this->getTemplateForUser($type, $user);
         }
 
-        return $template;
+        // Fall back to default template if no user context
+        return EmailTemplateDefault::where('type', $type)->first();
     }
 
     /**
-     * Create a default template for a type.
+     * Send a test email with a template
      */
-    private function createDefaultTemplate(string $type): EmailTemplate
-    {
-        $defaults = [
-            'reminder_5_days' => [
-                'name' => 'Default Welcome Email',
-                'subject' => 'Welcome to {{event_title}}',
-                'body' => '<p>Hello {{participant_name}},</p><p>You are registered for {{event_title}}.</p>',
-            ],
-            'reminder_1_day' => [
-                'name' => 'Default Reminder',
-                'subject' => 'Reminder: {{event_title}}',
-                'body' => '<p>Hi {{participant_name}},</p><p>This is a reminder for {{event_title}} tomorrow.</p>',
-            ],
-            // Add other types as needed
-        ];
-
-        $data = $defaults[$type] ?? [
-            'name' => 'Default ' . $type,
-            'subject' => 'Event Notification',
-            'body' => '<p>Hello {{participant_name}},</p><p>This is a notification about {{event_title}}.</p>',
-        ];
-
-        return $this->createTemplate(array_merge($data, [
-            'type' => $type,
-            'is_default' => true,
-            'slug' => 'default-' . Str::slug($type),
-        ]));
-    }
-
-    /**
-     * Send a test email with a template.
-     */
-    public function sendTestEmail(EmailTemplate $template, string $recipientEmail, Event $event = null): bool
+    public function sendTestEmail($template, string $recipientEmail, Event $event = null): bool
     {
         try {
             // Create a test client
@@ -316,11 +431,81 @@ class EmailTemplateService
             return true;
         } catch (\Exception $e) {
             \Log::error('Failed to send test email', [
-                'template_id' => $template->id,
+                'template_id' => $template->id ?? 'default',
                 'recipient' => $recipientEmail,
                 'error' => $e->getMessage(),
             ]);
             return false;
         }
+    }
+
+    /**
+     * Compile template with data (user-aware)
+     *
+     * @param string $type
+     * @param User $user
+     * @param array $data
+     * @return array
+     */
+    public function compileTemplate(string $type, User $user, array $data)
+    {
+        $template = $this->getTemplateForUser($type, $user);
+
+        if (!$template) {
+            throw new \Exception("Template not found for type: {$type}");
+        }
+
+        return $template->compile($data);
+    }
+
+    /**
+     * Toggle template active status
+     *
+     * @param EmailTemplate $template
+     * @return EmailTemplate
+     */
+    public function toggleTemplateStatus(EmailTemplate $template)
+    {
+        $template->is_active = !$template->is_active;
+        $template->save();
+
+        return $template;
+    }
+
+    /**
+     * Validate template variables
+     *
+     * @param string $content
+     * @param array $requiredVariables
+     * @return array Missing variables
+     */
+    public function validateTemplateVariables(string $content, array $requiredVariables)
+    {
+        $missingVariables = [];
+
+        foreach ($requiredVariables as $variable) {
+            if (strpos($content, '{{' . $variable . '}}') === false) {
+                $missingVariables[] = $variable;
+            }
+        }
+
+        return $missingVariables;
+    }
+
+    /**
+     * Duplicate a template for a user
+     *
+     * @param EmailTemplate $template
+     * @param string $newName
+     * @return EmailTemplate
+     */
+    public function duplicateTemplate(EmailTemplate $template, string $newName)
+    {
+        $newTemplate = $template->replicate();
+        $newTemplate->name = $newName;
+        $newTemplate->slug = Str::slug($newName . '-' . time());
+        $newTemplate->save();
+
+        return $newTemplate;
     }
 }

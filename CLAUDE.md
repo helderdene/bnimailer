@@ -53,14 +53,40 @@ php artisan queue:failed   # List failed queue jobs
 php artisan queue:retry all # Retry failed jobs
 ```
 
+### Laravel Horizon Commands (Queue Monitoring)
+```bash
+# Horizon process management
+php artisan horizon        # Start Horizon (for local development)
+php artisan horizon:pause  # Pause job processing
+php artisan horizon:continue # Resume job processing
+php artisan horizon:terminate # Gracefully terminate Horizon
+php artisan horizon:status # Check Horizon status
+php artisan horizon:clear  # Clear all Horizon data
+
+# Monitoring and metrics
+php artisan horizon:snapshot # Capture queue metrics snapshot
+php artisan horizon:list    # List all Horizon supervisors
+
+# Supervisor management (production)
+supervisorctl start horizon   # Start Horizon via Supervisor
+supervisorctl stop horizon    # Stop Horizon via Supervisor
+supervisorctl restart horizon # Restart Horizon via Supervisor
+supervisorctl status horizon  # Check Horizon supervisor status
+
+# Custom alert commands
+php artisan horizon:check-alerts # Check alert rules and send notifications
+```
+
 ## Architecture Overview
 
 ### Technology Stack
 - **Framework**: Laravel 12.31.1 with PHP 8.2+
 - **UI**: Livewire Volt + Flux components (reactive UI without Vue/React)
-- **Authentication**: Laravel WorkOS integration for session validation
+- **Authentication**: Laravel Breeze with email/password authentication
 - **Database**: SQLite (default), configurable for MySQL/PostgreSQL
-- **Queue**: Database driver for email job processing
+- **Queue**: Redis driver with Laravel Horizon for monitoring
+- **Queue Monitoring**: Laravel Horizon with custom alerting
+- **Cache/Sessions**: Redis (optional, recommended for production)
 - **Assets**: Vite with Tailwind CSS v4
 
 ### Key Architectural Patterns
@@ -87,23 +113,43 @@ Based on the email system requirements in `docs/comprehensive_email_system_promp
 - `email_logs` table: Delivery tracking and analytics
 
 ### Authentication Flow
-1. Standard Laravel authentication routes in `routes/auth.php`
-2. WorkOS middleware validates sessions for authenticated routes
-3. Dashboard and settings require authentication + WorkOS validation
+1. Standard Laravel Breeze authentication routes in `routes/auth.php`
+2. Laravel's built-in auth middleware protects routes
+3. Dashboard requires authentication + email verification
+4. Password reset via email with time-limited tokens
+5. "Remember me" functionality for persistent sessions
 
 ## Project-Specific Configuration
 
 ### Environment Variables
 Key `.env` variables for the email system:
-- `QUEUE_CONNECTION=database` - Required for email job processing
+- `QUEUE_CONNECTION=redis` - Required for Horizon queue processing
+- `REDIS_HOST=127.0.0.1` - Redis server location
+- `REDIS_PASSWORD=null` - Redis password (set in production)
+- `REDIS_PORT=6379` - Redis port
+- `HORIZON_PREFIX=email_horizon` - Horizon Redis key prefix
+- `HORIZON_ADMIN_EMAILS` - Comma-separated admin emails for Horizon access
 - `MAIL_*` - Email provider configuration
-- WorkOS credentials for authentication
 
 ### Queue Worker Requirement
-The email automation system requires a running queue worker. The `composer run dev` command automatically starts one, but for production:
+The email automation system requires Laravel Horizon for queue processing.
+
+**Development:**
 ```bash
-php artisan queue:work --daemon
+php artisan horizon  # Starts Horizon locally
 ```
+
+**Production:**
+Horizon runs via Supervisor. Configuration is in `deployment/supervisor/horizon.conf`.
+```bash
+supervisorctl start horizon   # Start Horizon
+supervisorctl status horizon  # Check status
+```
+
+For deployment and monitoring scripts, see:
+- `deployment/deploy.sh` - Zero-downtime deployment script
+- `deployment/scripts/monitor-horizon.sh` - Health monitoring
+- `deployment/scripts/redis-backup.sh` - Redis backup script
 
 ### Livewire/Flux Development
 When creating new UI components:

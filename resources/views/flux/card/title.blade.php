@@ -3,7 +3,7 @@
 ])
 
 <h3 {{ $attributes->class([
-    'text-base font-semibold text-zinc-900 dark:text-zinc-100',
+    'text-base font-semibold text-zinc-900',
     $class,
 ]) }}>
     {{ $slot }}

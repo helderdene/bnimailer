@@ -64,7 +64,7 @@ $classes = Flux::classes()
         <?php endif; ?>
     </flux:button>
 
-    <div x-ref="name" class="cursor-default select-none truncate whitespace-nowrap text-sm text-zinc-500 dark:text-zinc-400 font-medium" aria-hidden="true">
+    <div x-ref="name" class="cursor-default select-none truncate whitespace-nowrap text-sm text-zinc-500 font-medium" aria-hidden="true">
         {!! __('No file chosen') !!}
     </div>
 </div>

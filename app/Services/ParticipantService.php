@@ -159,6 +159,9 @@ class ParticipantService
             // Cancel pending emails
             $client->cancelPendingEmails();
 
+            // Delete email logs associated with the client
+            $client->emailLogs()->delete();
+
             // Log the removal
             $client->event->logActivity('client_removed', [
                 'client_id' => $client->id,

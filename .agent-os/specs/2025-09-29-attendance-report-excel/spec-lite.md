@@ -1,0 +1,3 @@
+# Spec Summary (Lite)
+
+Implement an attendance report generation feature that allows authenticated users to export professional Excel reports for their events, including event details, participant attendance status, and statistical analysis. Users can generate on-demand reports for their own events at any time, with the system creating professionally formatted Excel files containing complete attendance data and summary statistics for immediate download.

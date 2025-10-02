@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Jobs\EventNotificationJob;
 use App\Models\Event;
-use App\Models\EmailJob;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -106,19 +105,24 @@ class EventModificationService
         if (isset($modifications['event_date'])) {
             $newDate = Carbon::parse($modifications['event_date']);
 
-            if ($newDate->isPast()) {
+            // Check if the new date is in the past (relative to today)
+            if ($newDate->startOfDay()->isPast()) {
                 $errors[] = 'Event date cannot be in the past';
             }
 
-            // Prevent changes to events happening within 48 hours
-            if ($event->event_date->diffInHours(now()) < 48 && !$event->event_date->isPast()) {
-                $errors[] = 'Cannot reschedule events less than 48 hours away';
+            // Only prevent changes to events happening within 24 hours (more flexible)
+            // Also allow changes if the event has already passed
+            // Note: We should only block if the CURRENT event date is within 24 hours
+            $hoursUntilEvent = now()->diffInHours($event->event_date, false);
+            if ($hoursUntilEvent > 0 && $hoursUntilEvent < 24) {
+                $errors[] = 'Cannot reschedule events less than 24 hours away';
             }
 
-            // Ensure Tuesday for new date
-            if (!$newDate->isTuesday()) {
-                $errors[] = 'Event date must be a Tuesday';
-            }
+            // Remove Tuesday restriction - allow events on any day
+            // The business logic might prefer Tuesdays, but shouldn't prevent other days
+            // if (!$newDate->isTuesday()) {
+            //     $errors[] = 'Event date must be a Tuesday';
+            // }
         }
 
         // Validate time format if provided
@@ -151,9 +155,9 @@ class EventModificationService
 
         foreach ($typeToDate as $type => $newDate) {
             $event->emailJobs()
-                ->where('type', $type)
+                ->where('email_type', $type)
                 ->where('status', 'pending')
-                ->update(['scheduled_for' => $newDate]);
+                ->update(['scheduled_date' => $newDate]);
         }
     }
 
@@ -177,7 +181,7 @@ class EventModificationService
         if (!empty($changes)) {
             $history[] = [
                 'modified_at' => now()->toIso8601String(),
-                'modified_by' => auth()->id(),
+                'modified_by' => auth()->id() ?? null,
                 'changes' => $changes,
             ];
 

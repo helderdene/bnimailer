@@ -4,12 +4,9 @@ namespace App\Services;
 
 use App\Models\Client;
 use App\Models\Event;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use League\Csv\Reader;
-use League\Csv\Statement;
 
 class ClientBulkImportService
 {
@@ -17,33 +14,57 @@ class ClientBulkImportService
     protected array $imported = [];
     protected array $skipped = [];
 
-    public function importFromCsv(Event $event, $file): array
+    /**
+     * Import participants from CSV file
+     */
+    public function importFromCsv(Event $event, string $filePath): array
     {
         $this->reset();
 
         try {
-            $csv = Reader::createFromPath($file->getRealPath(), 'r');
-            $csv->setHeaderOffset(0);
-
-            $records = Statement::create()->process($csv);
-
-            DB::beginTransaction();
-
-            foreach ($records as $row => $record) {
-                $this->processRow($event, $record, $row + 2);
+            $handle = fopen($filePath, 'r');
+            if (!$handle) {
+                throw new \Exception('Unable to open CSV file');
             }
 
+            // Skip header row if it exists
+            $header = fgetcsv($handle);
+            $hasHeader = $this->isHeaderRow($header);
+
+            if (!$hasHeader) {
+                rewind($handle); // Reset if first row is data
+            }
+
+            DB::beginTransaction();
+            $rowNumber = $hasHeader ? 2 : 1;
+
+            while (($row = fgetcsv($handle)) !== false) {
+                if (empty(array_filter($row))) {
+                    continue; // Skip empty rows
+                }
+
+                $data = $this->parseCsvRow($row);
+                if ($data) {
+                    $this->processParticipant($event, $data, $rowNumber);
+                }
+                $rowNumber++;
+            }
+
+            fclose($handle);
             DB::commit();
 
             return $this->getResults();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Bulk import failed', ['error' => $e->getMessage()]);
-            $this->errors[] = ['row' => 0, 'error' => 'Import failed: ' . $e->getMessage()];
+            Log::error('CSV import failed', ['error' => $e->getMessage()]);
+            $this->errors[] = ['row' => 0, 'error' => $e->getMessage()];
             return $this->getResults();
         }
     }
 
+    /**
+     * Import participants from array
+     */
     public function importFromArray(Event $event, array $data): array
     {
         $this->reset();
@@ -51,127 +72,133 @@ class ClientBulkImportService
         DB::beginTransaction();
 
         try {
-            foreach ($data as $index => $record) {
-                $this->processRow($event, $record, $index + 1);
+            foreach ($data as $index => $participant) {
+                $this->processParticipant($event, $participant, $index + 1);
             }
 
             DB::commit();
-
             return $this->getResults();
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Bulk import failed', ['error' => $e->getMessage()]);
-            $this->errors[] = ['row' => 0, 'error' => 'Import failed: ' . $e->getMessage()];
+            Log::error('Array import failed', ['error' => $e->getMessage()]);
+            $this->errors[] = ['row' => 0, 'error' => $e->getMessage()];
             return $this->getResults();
         }
     }
 
-    protected function processRow(Event $event, array $record, int $rowNumber): void
+    /**
+     * Process a single participant
+     */
+    protected function processParticipant(Event $event, array $data, int $rowNumber): void
     {
-        $data = $this->normalizeData($record);
-
-        $validator = $this->validateData($data);
+        // Validate data
+        $validator = Validator::make($data, [
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+        ]);
 
         if ($validator->fails()) {
             $this->errors[] = [
                 'row' => $rowNumber,
-                'data' => $data,
                 'errors' => $validator->errors()->all()
             ];
             return;
         }
 
-        $existingClient = Client::where('event_id', $event->id)
+        // Check for duplicates
+        $exists = Client::where('event_id', $event->id)
             ->where('email', $data['email'])
-            ->first();
+            ->exists();
 
-        if ($existingClient) {
+        if ($exists) {
             $this->skipped[] = [
                 'row' => $rowNumber,
                 'email' => $data['email'],
-                'reason' => 'Email already exists for this event'
+                'reason' => 'Already registered'
             ];
             return;
         }
 
+        // Create the client
         try {
             $client = Client::create([
                 'event_id' => $event->id,
+                'user_id' => auth()->id(),
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'notes' => $data['notes'] ?? null,
-                'attendance_status' => $data['attendance_status'] ?? 'pending',
-                'registration_date' => $data['registration_date'] ?? now(),
+                'attendance_status' => 'pending',
+                'registration_date' => now(),
             ]);
 
+            // Create email campaign for the client
             $client->createEmailCampaign();
 
             $this->imported[] = [
                 'row' => $rowNumber,
-                'client_id' => $client->id,
                 'email' => $client->email,
                 'name' => $client->name
             ];
         } catch (\Exception $e) {
             $this->errors[] = [
                 'row' => $rowNumber,
-                'data' => $data,
-                'error' => 'Failed to create client: ' . $e->getMessage()
+                'error' => 'Failed to create participant: ' . $e->getMessage()
             ];
         }
     }
 
-    protected function normalizeData(array $record): array
+    /**
+     * Parse a CSV row into participant data
+     */
+    protected function parseCsvRow(array $row): ?array
     {
-        $normalized = [];
-
-        foreach ($record as $key => $value) {
-            $normalizedKey = $this->normalizeFieldName($key);
-            $normalized[$normalizedKey] = trim($value);
+        // Handle different CSV formats
+        if (count($row) >= 2) {
+            return [
+                'name' => trim($row[0]),
+                'email' => trim($row[1]),
+                'notes' => isset($row[2]) ? trim($row[2]) : null,
+            ];
+        } elseif (count($row) === 1) {
+            // Single column - try to parse as email
+            $email = trim($row[0]);
+            if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return [
+                    'name' => explode('@', $email)[0],
+                    'email' => $email,
+                    'notes' => null,
+                ];
+            }
         }
 
-        if (isset($normalized['first_name']) && isset($normalized['last_name'])) {
-            $normalized['name'] = trim($normalized['first_name'] . ' ' . $normalized['last_name']);
+        return null;
+    }
+
+    /**
+     * Check if a row is likely a header row
+     */
+    protected function isHeaderRow(?array $row): bool
+    {
+        if (!$row || count($row) === 0) {
+            return false;
         }
 
-        if (!isset($normalized['name']) && isset($normalized['full_name'])) {
-            $normalized['name'] = $normalized['full_name'];
+        $firstValue = strtolower(trim($row[0] ?? ''));
+        $headerKeywords = ['name', 'first', 'last', 'email', 'mail', 'participant', 'attendee'];
+
+        foreach ($headerKeywords as $keyword) {
+            if (str_contains($firstValue, $keyword)) {
+                return true;
+            }
         }
 
-        return $normalized;
+        // Check if first value is not an email
+        return !filter_var($row[0], FILTER_VALIDATE_EMAIL);
     }
 
-    protected function normalizeFieldName(string $field): string
-    {
-        $field = strtolower(trim($field));
-        $field = str_replace([' ', '-'], '_', $field);
-
-        $mappings = [
-            'e_mail' => 'email',
-            'email_address' => 'email',
-            'participant_name' => 'name',
-            'attendee_name' => 'name',
-            'client_name' => 'name',
-            'comments' => 'notes',
-            'note' => 'notes',
-            'status' => 'attendance_status',
-            'attendance' => 'attendance_status',
-        ];
-
-        return $mappings[$field] ?? $field;
-    }
-
-    protected function validateData(array $data): \Illuminate\Validation\Validator
-    {
-        return Validator::make($data, [
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'notes' => 'nullable|string|max:1000',
-            'attendance_status' => 'nullable|in:pending,attended,did_not_attend',
-            'registration_date' => 'nullable|date',
-        ]);
-    }
-
+    /**
+     * Reset import tracking arrays
+     */
     protected function reset(): void
     {
         $this->errors = [];
@@ -179,6 +206,9 @@ class ClientBulkImportService
         $this->skipped = [];
     }
 
+    /**
+     * Get import results
+     */
     public function getResults(): array
     {
         return [
@@ -190,22 +220,5 @@ class ClientBulkImportService
             'skipped' => $this->skipped,
             'errors' => $this->errors,
         ];
-    }
-
-    public function generateSampleCsv(): string
-    {
-        $headers = ['Name', 'Email', 'Notes', 'Attendance Status'];
-        $samples = [
-            ['John Doe', 'john.doe@example.com', 'VIP client', 'pending'],
-            ['Jane Smith', 'jane.smith@example.com', 'New participant', 'pending'],
-            ['Bob Johnson', 'bob.johnson@example.com', '', 'pending'],
-        ];
-
-        $csv = implode(',', $headers) . "\n";
-        foreach ($samples as $sample) {
-            $csv .= implode(',', array_map(fn($v) => '"' . $v . '"', $sample)) . "\n";
-        }
-
-        return $csv;
     }
 }

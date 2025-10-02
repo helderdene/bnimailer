@@ -103,15 +103,15 @@ new class extends Component {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Attendance Analytics</h1>
-            <p class="mt-2 text-gray-600 dark:text-gray-400">Comprehensive insights into event attendance patterns</p>
+            <h1 class="text-3xl font-bold text-gray-900">Attendance Analytics</h1>
+            <p class="mt-2 text-gray-600">Comprehensive insights into event attendance patterns</p>
         </div>
 
         <!-- Date Range Selector and Actions -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
-                    <label for="startDate" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label for="startDate" class="block text-sm font-medium text-gray-700 mb-1">
                         Start Date
                     </label>
                     <flux:input
@@ -123,7 +123,7 @@ new class extends Component {
                 </div>
 
                 <div>
-                    <label for="endDate" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label for="endDate" class="block text-sm font-medium text-gray-700 mb-1">
                         End Date
                     </label>
                     <flux:input
@@ -166,26 +166,26 @@ new class extends Component {
         @if(isset($overallMetrics['total_events']) && $overallMetrics['total_events'] > 0)
             <!-- Overall Metrics -->
             <div class="mb-8">
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Overall Metrics</h2>
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Overall Metrics</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                        <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Events</div>
-                        <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{{ $overallMetrics['total_events'] }}</div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="text-sm font-medium text-gray-500">Total Events</div>
+                        <div class="mt-2 text-3xl font-bold text-gray-900">{{ $overallMetrics['total_events'] }}</div>
                     </div>
-                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                        <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Participants</div>
-                        <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{{ number_format($overallMetrics['total_participants']) }}</div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="text-sm font-medium text-gray-500">Total Participants</div>
+                        <div class="mt-2 text-3xl font-bold text-gray-900">{{ number_format($overallMetrics['total_participants']) }}</div>
                     </div>
-                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                        <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Average Attendance Rate</div>
-                        <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{{ $overallMetrics['average_attendance_rate'] }}%</div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="text-sm font-medium text-gray-500">Average Attendance Rate</div>
+                        <div class="mt-2 text-3xl font-bold text-gray-900">{{ $overallMetrics['average_attendance_rate'] }}%</div>
                     </div>
-                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                        <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Attended</div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="text-sm font-medium text-gray-500">Total Attended</div>
                         <div class="mt-2 text-3xl font-bold text-green-600">{{ number_format($overallMetrics['total_attended']) }}</div>
                     </div>
-                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                        <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Growth Rate</div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="text-sm font-medium text-gray-500">Growth Rate</div>
                         <div class="mt-2 text-3xl font-bold {{ $growthRate >= 0 ? 'text-green-600' : 'text-red-600' }}">
                             {{ $growthRate > 0 ? '+' : '' }}{{ $growthRate }}%
                         </div>
@@ -196,16 +196,16 @@ new class extends Component {
             <!-- Charts Row -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <!-- Attendance Trends Chart -->
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Attendance Trends</h3>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Attendance Trends</h3>
                     <div style="position: relative; height: 300px;">
                         <canvas id="attendanceChart" wire:ignore></canvas>
                     </div>
                 </div>
 
                 <!-- Participant Trends Chart -->
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Participant Trends</h3>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Participant Trends</h3>
                     <div style="position: relative; height: 300px;">
                         <canvas id="participantChart" wire:ignore></canvas>
                     </div>
@@ -214,14 +214,14 @@ new class extends Component {
 
             <!-- Day of Week Analysis -->
             @if($dayOfWeekStats->count() > 0)
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-8">
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Attendance by Day of Week</h3>
+                <div class="bg-white rounded-lg shadow p-6 mb-8">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Attendance by Day of Week</h3>
                     <div class="grid grid-cols-7 gap-2">
                         @foreach($dayOfWeekStats as $day)
                             <div class="text-center">
-                                <div class="text-sm text-gray-500 dark:text-gray-400">{{ substr($day->day_name, 0, 3) }}</div>
-                                <div class="text-2xl font-bold text-gray-900 dark:text-white">{{ round($day->avg_attendance_rate, 1) }}%</div>
-                                <div class="text-xs text-gray-500 dark:text-gray-400">{{ $day->event_count }} events</div>
+                                <div class="text-sm text-gray-500">{{ substr($day->day_name, 0, 3) }}</div>
+                                <div class="text-2xl font-bold text-gray-900">{{ round($day->avg_attendance_rate, 1) }}%</div>
+                                <div class="text-xs text-gray-500">{{ $day->event_count }} events</div>
                             </div>
                         @endforeach
                     </div>
@@ -231,22 +231,22 @@ new class extends Component {
             <!-- Tables Row -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Top Performing Events -->
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-                    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Top Performers</h3>
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Top Performers</h3>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                            <thead class="bg-gray-50 dark:bg-gray-700">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Event</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Rate</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Event</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Rate</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            <tbody class="bg-white divide-y divide-gray-200">
                                 @foreach($topEvents->take(5) as $event)
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                             {{ $event->event_name }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
@@ -262,22 +262,22 @@ new class extends Component {
                 </div>
 
                 <!-- Events Needing Attention -->
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-                    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Need Attention</h3>
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Need Attention</h3>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                            <thead class="bg-gray-50 dark:bg-gray-700">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Event</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Rate</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Event</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Rate</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            <tbody class="bg-white divide-y divide-gray-200">
                                 @foreach($lowestAttendanceEvents->take(5) as $event)
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                             {{ $event->event_name }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
@@ -295,30 +295,30 @@ new class extends Component {
 
             <!-- Top Participants -->
             @if($topParticipants->count() > 0)
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden mt-6">
-                    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Most Engaged Participants</h3>
+                <div class="bg-white rounded-lg shadow overflow-hidden mt-6">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Most Engaged Participants</h3>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                            <thead class="bg-gray-50 dark:bg-gray-700">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Name</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Email</th>
-                                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Events Attended</th>
-                                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Attendance Rate</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Events Attended</th>
+                                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Attendance Rate</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            <tbody class="bg-white divide-y divide-gray-200">
                                 @foreach($topParticipants->take(10) as $participant)
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                             {{ $participant->name }}
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                             {{ $participant->email }}
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-900 dark:text-white">
+                                        <td class="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-900">
                                             {{ $participant->events_attended }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-center text-sm">
@@ -335,10 +335,10 @@ new class extends Component {
             @endif
         @else
             <!-- Empty State -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
+            <div class="bg-white rounded-lg shadow p-12 text-center">
                 <flux:icon name="chart-bar" class="w-16 h-16 mx-auto mb-4 text-gray-400" />
-                <p class="text-lg font-medium text-gray-900 dark:text-white">No analytics data available</p>
-                <p class="mt-2 text-gray-500 dark:text-gray-400">There are no completed events in the selected date range</p>
+                <p class="text-lg font-medium text-gray-900">No analytics data available</p>
+                <p class="mt-2 text-gray-500">There are no completed events in the selected date range</p>
             </div>
         @endif
     </div>

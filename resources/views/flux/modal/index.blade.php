@@ -23,8 +23,8 @@ $classes = Flux::classes()
         'bare' => '',
     })
     ->add(match ($variant) {
-        default => 'bg-white dark:bg-zinc-800 border border-transparent dark:border-zinc-700',
-        'flyout' => 'bg-white dark:bg-zinc-800 border-transparent dark:border-zinc-700',
+        default => 'bg-white border border-transparent',
+        'flyout' => 'bg-white border-transparent',
         'bare' => 'bg-transparent',
     });
 
@@ -88,7 +88,7 @@ if ($dismissible === false) {
         <?php if ($closable): ?>
             <div class="absolute top-0 end-0 mt-4 me-4">
                 <flux:modal.close>
-                    <flux:button variant="ghost" icon="x-mark" size="sm" aria-label="Close modal" class="text-zinc-400! hover:text-zinc-800! dark:text-zinc-500! dark:hover:text-white!"></flux:button>
+                    <flux:button variant="ghost" icon="x-mark" size="sm" aria-label="Close modal" class="text-zinc-400! hover:text-zinc-800!"></flux:button>
                 </flux:modal.close>
             </div>
         <?php endif; ?>

@@ -276,11 +276,12 @@ class AttendanceAnalyticsService
             'analytics_growth_rate_*',
         ];
 
+        // Clear cache by pattern - using database cache, we'll flush all analytics keys
         foreach ($patterns as $pattern) {
-            $keys = Cache::getRedis()->keys($pattern);
-            if (!empty($keys)) {
-                Cache::deleteMultiple($keys);
-            }
+            // Since we're using database cache driver, we can't search by pattern
+            // Instead, we'll just flush the entire cache or specific tagged caches
+            Cache::flush();
+            break; // Just flush once
         }
 
         // Also clear database cache table

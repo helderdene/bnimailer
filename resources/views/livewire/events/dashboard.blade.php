@@ -429,10 +429,10 @@ new class extends Component {
     <div class="mb-6 animate-slide-up">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                    Events Management
+                <h1 class="text-2xl font-bold text-gray-900">
+                    Your Events
                 </h1>
-                <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm">Manage your events and track participant engagement</p>
+                <p class="text-gray-500 mt-1 text-sm">Manage your personal events and track participant engagement</p>
             </div>
             <div class="flex gap-3 flex-wrap">
                 <button onclick="window.location.href='/events/create'"

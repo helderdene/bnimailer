@@ -18,7 +18,7 @@ $classes = Flux::classes()
     ;
 
 $textClasses = Flux::classes()
-    ->add('text-sm font-medium truncate [:where(&)]:text-zinc-800 dark:[:where(&)]:text-zinc-100')
+    ->add('text-sm font-medium truncate [:where(&)]:text-zinc-800')
     ;
 @endphp
 
@@ -31,8 +31,8 @@ $textClasses = Flux::classes()
         <?php else: ?>
             <div class="flex items-center justify-center h-6 min-w-6 rounded-sm overflow-hidden shrink-0">
                 <?php if ($logoDark): ?>
-                    <img src="{{ $logo }}" alt="{{ $alt }}" class="h-6 min-w-6 dark:hidden" />
-                    <img src="{{ $logoDark }}" alt="{{ $alt }}" class="h-6 min-w-6 hidden dark:block" />
+                    <img src="{{ $logo }}" alt="{{ $alt }}" class="h-6 min-w-6" />
+                    <img src="{{ $logoDark }}" alt="{{ $alt }}" class="h-6 min-w-6 hidden" />
                 <?php elseif ($logo): ?>
                     <img src="{{ $logo }}" alt="{{ $alt }}" class="h-6 min-w-6" />
                 <?php else: ?>

@@ -20,6 +20,7 @@ class EventFactory extends Factory
         $date = fake()->dateTimeBetween('+1 week', '+3 months');
 
         return [
+            'user_id' => \App\Models\User::factory(),
             'name' => 'Weekly Team Meeting - '.fake()->company(),
             'event_date' => $date->format('Y-m-d'),
             'event_time' => fake()->randomElement(['09:00:00', '14:00:00', '16:00:00']),
@@ -30,8 +31,7 @@ class EventFactory extends Factory
             'attendance_updated' => false,
             'attendance_updated_at' => null,
             'max_participants' => fake()->optional()->numberBetween(10, 100),
-            'is_recurring' => false,
-            'recurrence_pattern' => null,
+            'recurrence_pattern' => 'none',
             'recurrence_end_date' => null,
             'parent_event_id' => null,
             'cancellation_reason' => null,

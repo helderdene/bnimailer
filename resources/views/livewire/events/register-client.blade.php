@@ -431,10 +431,10 @@ new class extends Component {
     <div class="mb-6 animate-slide-up">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                <h1 class="text-2xl font-bold text-gray-900">
                     Register for Event
                 </h1>
-                <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm">Add a new participant to the event</p>
+                <p class="text-gray-500 mt-1 text-sm">Add a new participant to the event</p>
             </div>
             <div class="flex gap-3">
                 <button onclick="window.location.href='/events/{{ $event->id }}/participants'"

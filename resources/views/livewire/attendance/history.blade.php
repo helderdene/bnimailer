@@ -130,23 +130,23 @@ new class extends Component {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Attendance History</h1>
-            <p class="mt-2 text-gray-600 dark:text-gray-400">View and analyze past event attendance records</p>
+            <h1 class="text-3xl font-bold text-gray-900">Attendance History</h1>
+            <p class="mt-2 text-gray-600">View and analyze past event attendance records</p>
         </div>
 
         <!-- Statistics Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Events</div>
-                <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{{ $totalEvents }}</div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="text-sm font-medium text-gray-500">Total Events</div>
+                <div class="mt-2 text-3xl font-bold text-gray-900">{{ $totalEvents }}</div>
             </div>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Average Attendance</div>
-                <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{{ $avgAttendanceRate }}%</div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="text-sm font-medium text-gray-500">Average Attendance</div>
+                <div class="mt-2 text-3xl font-bold text-gray-900">{{ $avgAttendanceRate }}%</div>
             </div>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Date Range</div>
-                <div class="mt-2 text-sm text-gray-900 dark:text-white">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="text-sm font-medium text-gray-500">Date Range</div>
+                <div class="mt-2 text-sm text-gray-900">
                     {{ \Carbon\Carbon::parse($startDate)->format('M d, Y') }} -
                     {{ \Carbon\Carbon::parse($endDate)->format('M d, Y') }}
                 </div>
@@ -154,10 +154,10 @@ new class extends Component {
         </div>
 
         <!-- Filters -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
-                    <label for="search" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label for="search" class="block text-sm font-medium text-gray-700 mb-1">
                         Search Events
                     </label>
                     <flux:input
@@ -170,7 +170,7 @@ new class extends Component {
                 </div>
 
                 <div>
-                    <label for="startDate" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label for="startDate" class="block text-sm font-medium text-gray-700 mb-1">
                         Start Date
                     </label>
                     <flux:input
@@ -182,7 +182,7 @@ new class extends Component {
                 </div>
 
                 <div>
-                    <label for="endDate" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label for="endDate" class="block text-sm font-medium text-gray-700 mb-1">
                         End Date
                     </label>
                     <flux:input
@@ -216,22 +216,22 @@ new class extends Component {
 
         <!-- Loading State -->
         <div wire:loading.flex wire:target="search,startDate,endDate,sortBy" class="justify-center p-8">
-            <div class="text-gray-500 dark:text-gray-400">
+            <div class="text-gray-500">
                 <flux:icon name="arrow-path" class="w-6 h-6 animate-spin inline mr-2" />
                 Loading attendance history...
             </div>
         </div>
 
         <!-- Table -->
-        <div wire:loading.remove wire:target="search,startDate,endDate,sortBy" class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+        <div wire:loading.remove wire:target="search,startDate,endDate,sortBy" class="bg-white rounded-lg shadow overflow-hidden">
             @if($events->count() > 0)
-                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                    <thead class="bg-gray-50 dark:bg-gray-700">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
                         <tr>
                             <th class="px-6 py-3 text-left">
                                 <button
                                     wire:click="sortBy('name')"
-                                    class="text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider inline-flex items-center hover:text-gray-700 dark:hover:text-gray-100"
+                                    class="text-xs font-medium text-gray-500 uppercase tracking-wider inline-flex items-center hover:text-gray-700"
                                 >
                                     Event Name
                                     @if($sortBy === 'name')
@@ -245,7 +245,7 @@ new class extends Component {
                             <th class="px-6 py-3 text-left">
                                 <button
                                     wire:click="sortBy('event_date')"
-                                    class="text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider inline-flex items-center hover:text-gray-700 dark:hover:text-gray-100"
+                                    class="text-xs font-medium text-gray-500 uppercase tracking-wider inline-flex items-center hover:text-gray-700"
                                 >
                                     Date
                                     @if($sortBy === 'event_date')
@@ -259,7 +259,7 @@ new class extends Component {
                             <th class="px-6 py-3 text-left">
                                 <button
                                     wire:click="sortBy('total_attendees')"
-                                    class="text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider inline-flex items-center hover:text-gray-700 dark:hover:text-gray-100"
+                                    class="text-xs font-medium text-gray-500 uppercase tracking-wider inline-flex items-center hover:text-gray-700"
                                 >
                                     Total Attendees
                                     @if($sortBy === 'total_attendees')
@@ -273,7 +273,7 @@ new class extends Component {
                             <th class="px-6 py-3 text-left">
                                 <button
                                     wire:click="sortBy('attendance_rate')"
-                                    class="text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider inline-flex items-center hover:text-gray-700 dark:hover:text-gray-100"
+                                    class="text-xs font-medium text-gray-500 uppercase tracking-wider inline-flex items-center hover:text-gray-700"
                                 >
                                     Attendance Rate
                                     @if($sortBy === 'attendance_rate')
@@ -285,41 +285,41 @@ new class extends Component {
                                 </button>
                             </th>
                             <th class="px-6 py-3 text-left">
-                                <span class="text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Breakdown
                                 </span>
                             </th>
                             <th class="px-6 py-3 text-right">
-                                <span class="text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Actions
                                 </span>
                             </th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                    <tbody class="bg-white divide-y divide-gray-200">
                         @foreach($events as $event)
-                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <tr class="hover:bg-gray-50">
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                                    <div class="text-sm font-medium text-gray-900">
                                         {{ $event->event_name }}
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                                    <div class="text-sm text-gray-500">
                                         {{ \Carbon\Carbon::parse($event->event_date)->format('M d, Y') }}
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-sm text-gray-900 dark:text-white">
+                                    <div class="text-sm text-gray-900">
                                         {{ $event->attended_count }} / {{ $event->total_participants }}
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center">
-                                        <div class="text-sm font-medium text-gray-900 dark:text-white">
+                                        <div class="text-sm font-medium text-gray-900">
                                             {{ number_format($event->attendance_rate, 1) }}%
                                         </div>
-                                        <div class="ml-2 w-16 bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                                        <div class="ml-2 w-16 bg-gray-200 rounded-full h-2">
                                             <div
                                                 class="h-2 rounded-full {{ $event->attendance_rate >= 80 ? 'bg-green-500' : ($event->attendance_rate >= 60 ? 'bg-yellow-500' : 'bg-red-500') }}"
                                                 style="width: {{ min($event->attendance_rate, 100) }}%"
@@ -327,7 +327,7 @@ new class extends Component {
                                         </div>
                                     </div>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                     <div>Attended: {{ $event->attended_count }}</div>
                                     <div>Did not attend: {{ $event->did_not_attend_count }}</div>
                                     @if($event->pending_count > 0)
@@ -337,7 +337,7 @@ new class extends Component {
                                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                     <a
                                         href="/events/{{ $event->event_id }}"
-                                        class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300"
+                                        class="text-indigo-600 hover:text-indigo-900"
                                     >
                                         View Details
                                     </a>
@@ -348,11 +348,11 @@ new class extends Component {
                 </table>
 
                 <!-- Pagination -->
-                <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-t border-gray-200">
                     {{ $events->links() }}
                 </div>
             @else
-                <div class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                <div class="px-6 py-8 text-center text-gray-500">
                     <flux:icon name="clipboard-document-list" class="w-12 h-12 mx-auto mb-4 text-gray-400" />
                     <p class="text-lg font-medium">No attendance history found</p>
                     <p class="mt-2">Try adjusting your search filters or date range</p>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,12 +10,25 @@ use Illuminate\Support\Str;
 
 class EmailTemplate extends Model
 {
-    use HasFactory;
+    use HasFactory, BelongsToUser;
+
+    /**
+     * Email template types
+     */
+    const TYPES = [
+        'reminder_5_days' => '5 Days Before Event',
+        'reminder_1_day' => '1 Day Before Event',
+        'attendance_yes' => 'Attended Event',
+        'attendance_no' => 'Did Not Attend',
+        'follow_up' => 'Follow-up (1 Day After)',
+    ];
 
     /**
      * The attributes that are mass assignable.
      */
     protected $fillable = [
+        'user_id',
+        'default_template_id',
         'name',
         'slug',
         'type',
@@ -22,56 +36,114 @@ class EmailTemplate extends Model
         'body',
         'variables',
         'is_active',
-        'is_default',
-        'created_by',
     ];
 
     /**
      * The attributes that should be cast.
+     *
+     * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
             'variables' => 'array',
             'is_active' => 'boolean',
-            'is_default' => 'boolean',
         ];
     }
 
     /**
-     * Template types.
+     * Boot the model
      */
-    public const TYPES = [
-        'reminder_5_days' => 'Welcome Email (5 days before)',
-        'reminder_1_day' => 'Reminder (1 day before)',
-        'follow_up_attended' => 'Follow-up (Attended)',
-        'follow_up_not_attended' => 'Follow-up (Not Attended)',
-        'follow_up_1_day' => 'Follow-up (1 day after)',
-        'event_cancelled' => 'Event Cancelled',
-        'event_modified' => 'Event Modified',
-    ];
-
-    /**
-     * Get the user who created the template.
-     */
-    public function createdBy(): BelongsTo
+    protected static function boot()
     {
-        return $this->belongsTo(User::class, 'created_by');
+        parent::boot();
+
+        static::creating(function ($template) {
+            if (empty($template->slug)) {
+                $template->slug = Str::slug($template->name);
+            }
+        });
     }
 
     /**
-     * Generate a unique slug for the template.
+     * Get the default template this was based on.
      */
-    public static function generateUniqueSlug(string $name): string
+    public function defaultTemplate(): BelongsTo
     {
-        $slug = Str::slug($name);
-        $count = static::where('slug', 'like', $slug . '%')->count();
-
-        return $count ? "{$slug}-{$count}" : $slug;
+        return $this->belongsTo(EmailTemplateDefault::class, 'default_template_id');
     }
 
     /**
-     * Scope for active templates.
+     * Replace variables in the template
+     *
+     * @param array $data
+     * @return array
+     */
+    public function compile(array $data): array
+    {
+        $subject = $this->subject;
+        $body = $this->body;
+
+        foreach ($data as $key => $value) {
+            $subject = str_replace("{{$key}}", $value, $subject);
+            $body = str_replace("{{$key}}", $value, $body);
+        }
+
+        return [
+            'subject' => $subject,
+            'body' => $body,
+        ];
+    }
+
+    /**
+     * Create from default template
+     *
+     * @param EmailTemplateDefault $default
+     * @param int $userId
+     * @return self
+     */
+    public static function createFromDefault(EmailTemplateDefault $default, int $userId): self
+    {
+        return self::create([
+            'user_id' => $userId,
+            'default_template_id' => $default->id,
+            'name' => $default->name . ' (Custom)',
+            'slug' => Str::slug($default->name . '-' . $userId . '-' . time()),
+            'type' => $default->type,
+            'subject' => $default->subject,
+            'body' => $default->body,
+            'variables' => $default->variables,
+            'is_active' => true,
+        ]);
+    }
+
+    /**
+     * Get template for user by type
+     *
+     * @param string $type
+     * @param int $userId
+     * @return self|EmailTemplateDefault|null
+     */
+    public static function getForUser(string $type, int $userId)
+    {
+        // First check for user's custom template
+        // Use withoutGlobalScope to bypass user filtering since we're explicitly providing userId
+        $userTemplate = self::withoutGlobalScope('user')
+                           ->where('user_id', $userId)
+                           ->where('type', $type)
+                           ->where('is_active', true)
+                           ->first();
+
+        if ($userTemplate) {
+            return $userTemplate;
+        }
+
+        // Fall back to default template
+        return EmailTemplateDefault::getByType($type);
+    }
+
+    /**
+     * Scope to get active templates
      */
     public function scopeActive($query)
     {
@@ -79,7 +151,7 @@ class EmailTemplate extends Model
     }
 
     /**
-     * Scope for templates by type.
+     * Scope to get templates by type
      */
     public function scopeOfType($query, string $type)
     {
@@ -87,55 +159,48 @@ class EmailTemplate extends Model
     }
 
     /**
-     * Get the display name for the template type.
+     * Generate a unique slug for the template
+     *
+     * @param string $name
+     * @param int|null $userId
+     * @return string
      */
-    public function getTypeNameAttribute(): string
+    public static function generateUniqueSlug(string $name, ?int $userId = null): string
     {
-        return self::TYPES[$this->type] ?? $this->type;
+        $slug = Str::slug($name);
+        $originalSlug = $slug;
+        $counter = 1;
+
+        // Check if slug exists for this user
+        $query = self::withoutGlobalScope('user')->where('slug', $slug);
+
+        if ($userId) {
+            $query->where('user_id', $userId);
+        }
+
+        while ($query->exists()) {
+            $slug = $originalSlug . '-' . $counter;
+            $query = self::withoutGlobalScope('user')->where('slug', $slug);
+
+            if ($userId) {
+                $query->where('user_id', $userId);
+            }
+
+            $counter++;
+        }
+
+        return $slug;
     }
 
     /**
-     * Extract variables from template content.
+     * Extract variables from template content
+     *
+     * @param string $content
+     * @return array
      */
     public static function extractVariables(string $content): array
     {
-        preg_match_all('/\{\{([^}]+)\}\}/', $content, $matches);
-        return array_unique(array_map('trim', $matches[1]));
-    }
-
-    /**
-     * Get all variables used in the template.
-     */
-    public function getUsedVariablesAttribute(): array
-    {
-        $subjectVars = self::extractVariables($this->subject);
-        $bodyVars = self::extractVariables($this->body);
-
-        return array_unique(array_merge($subjectVars, $bodyVars));
-    }
-
-    /**
-     * Check if template has all required variables defined.
-     */
-    public function hasAllRequiredVariables(): bool
-    {
-        $used = $this->used_variables;
-        $defined = $this->variables ?? [];
-
-        return empty(array_diff($used, $defined));
-    }
-
-    /**
-     * Clone this template with a new name.
-     */
-    public function cloneWithName(string $newName): self
-    {
-        $clone = $this->replicate();
-        $clone->name = $newName;
-        $clone->slug = self::generateUniqueSlug($newName);
-        $clone->is_default = false;
-        $clone->save();
-
-        return $clone;
+        preg_match_all('/\{([^}]+)\}/', $content, $matches);
+        return $matches[1] ?? [];
     }
 }

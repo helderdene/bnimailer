@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\EmailTemplate;
+use App\Models\EmailTemplateDefault;
 use App\Services\EmailTemplateService;
 use Livewire\Attributes\Validate;
 use Livewire\Volt\Component;
@@ -17,6 +18,7 @@ new class extends Component {
     public $search = '';
     public $filterType = '';
     public $filterStatus = '';
+    public $showDefaultTemplates = false;
 
 
     public function mount()
@@ -37,11 +39,53 @@ new class extends Component {
             ->orderBy('type')
             ->orderBy('name');
 
+        $defaultQuery = EmailTemplateDefault::query()
+            ->when($this->search, fn($q) => $q->where(function($q) {
+                $q->where('name', 'like', '%' . $this->search . '%')
+                    ->orWhere('subject', 'like', '%' . $this->search . '%');
+            }))
+            ->when($this->filterType, fn($q) => $q->where('type', $this->filterType))
+            ->orderBy('type');
+
         return [
             'templates' => $query->paginate(10),
+            'defaultTemplates' => $defaultQuery->get(),
             'types' => EmailTemplate::TYPES,
             'availableVariables' => (new EmailTemplateService())->getVariableDescriptions(),
         ];
+    }
+
+    public function copyDefaultTemplate($defaultTemplateId)
+    {
+        try {
+            $defaultTemplate = EmailTemplateDefault::find($defaultTemplateId);
+            if (!$defaultTemplate) {
+                session()->flash('error', 'Default template not found');
+                return;
+            }
+
+            // Check if user already has a template of this type
+            $existingTemplate = EmailTemplate::where('type', $defaultTemplate->type)
+                ->where('user_id', Auth::id())
+                ->first();
+
+            if ($existingTemplate) {
+                session()->flash('error', 'You already have a custom template for this type (' . $existingTemplate->name . '). Delete it first to copy the default template.');
+                return;
+            }
+
+            EmailTemplate::createFromDefault($defaultTemplate, Auth::id());
+            session()->flash('message', 'Default template copied to your templates!');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Error copying template: ' . $e->getMessage());
+        }
+    }
+
+    public function hasUserTemplate($type)
+    {
+        return EmailTemplate::where('type', $type)
+            ->where('user_id', Auth::id())
+            ->exists();
     }
 
 
@@ -50,6 +94,24 @@ new class extends Component {
     {
         try {
             $template = EmailTemplate::find($templateId);
+            if (!$template) {
+                $this->dispatch('error', 'Template not found');
+                return;
+            }
+
+            $service = new EmailTemplateService();
+            $this->templateBeingPreviewed = $template;
+            $this->previewContent = $service->previewTemplate($template);
+            $this->showPreviewModal = true;
+        } catch (\Exception $e) {
+            $this->dispatch('error', 'Error loading preview: ' . $e->getMessage());
+        }
+    }
+
+    public function previewDefaultTemplate($templateId)
+    {
+        try {
+            $template = EmailTemplateDefault::find($templateId);
             if (!$template) {
                 $this->dispatch('error', 'Template not found');
                 return;
@@ -243,16 +305,38 @@ new class extends Component {
         .animate-slide-up {
             animation: slideUp 0.5s ease forwards;
         }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
     </style>
+
+    <!-- Flash Messages -->
+    @if (session()->has('message'))
+        <div class="mb-4 p-4 bg-green-50 border border-green-200 text-green-800 rounded-lg flex items-center gap-3 animate-slide-up">
+            <flux:icon name="check-circle" class="w-5 h-5 text-green-600" />
+            <span>{{ session('message') }}</span>
+        </div>
+    @endif
+
+    @if (session()->has('error'))
+        <div class="mb-4 p-4 bg-red-50 border border-red-200 text-red-800 rounded-lg flex items-center gap-3 animate-slide-up">
+            <flux:icon name="exclamation-circle" class="w-5 h-5 text-red-600" />
+            <span>{{ session('error') }}</span>
+        </div>
+    @endif
 
     <!-- Page Header -->
     <div class="mb-6 animate-slide-up">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                <h1 class="text-2xl font-bold text-gray-900">
                     Email Templates
                 </h1>
-                <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm">Manage and customize your email communication templates</p>
+                <p class="text-gray-500 mt-1 text-sm">Manage and customize your email communication templates</p>
             </div>
             <a href="{{ route('templates.create') }}"
                class="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-medium rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2 text-sm">
@@ -262,8 +346,81 @@ new class extends Component {
         </div>
     </div>
 
+    <!-- Default Templates Section -->
+    @if(count($defaultTemplates) > 0)
+        <div class="modern-card animate-slide-up mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-blue-100 rounded-lg">
+                        <flux:icon name="sparkles" class="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900">Default Templates</h2>
+                        <p class="text-sm text-gray-500">Pre-built templates ready to use - copy to customize</p>
+                    </div>
+                </div>
+                <button wire:click="$toggle('showDefaultTemplates')"
+                        class="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">
+                    {{ $showDefaultTemplates ? 'Hide' : 'Show' }}
+                    <flux:icon name="{{ $showDefaultTemplates ? 'chevron-up' : 'chevron-down' }}" class="w-4 h-4 inline ml-1" />
+                </button>
+            </div>
+
+            @if($showDefaultTemplates)
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @foreach($defaultTemplates as $defaultTemplate)
+                        <div class="border border-gray-200 rounded-lg p-4 hover:border-indigo-300 hover:shadow-md transition-all">
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold text-xs">
+                                        {{ substr($defaultTemplate->name, 0, 1) }}
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold text-gray-900 text-sm">{{ $defaultTemplate->name }}</h3>
+                                        <span class="text-xs text-gray-500">{{ $types[$defaultTemplate->type] ?? $defaultTemplate->type }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-600 mb-3 line-clamp-2">{{ $defaultTemplate->description }}</p>
+                            <div class="flex items-center gap-2">
+                                <button wire:click="previewDefaultTemplate({{ $defaultTemplate->id }})"
+                                        class="px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-1">
+                                    <flux:icon name="eye" class="w-3 h-3" />
+                                    Preview
+                                </button>
+                                @if($this->hasUserTemplate($defaultTemplate->type))
+                                    <div class="flex-1 px-3 py-1.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-lg flex items-center justify-center gap-1 cursor-not-allowed">
+                                        <flux:icon name="check" class="w-3 h-3" />
+                                        Already Copied
+                                    </div>
+                                @else
+                                    <button wire:click="copyDefaultTemplate({{ $defaultTemplate->id }})"
+                                            class="flex-1 px-3 py-1.5 bg-indigo-600 text-white text-xs font-medium rounded-lg hover:bg-indigo-700 transition-colors flex items-center justify-center gap-1">
+                                        <flux:icon name="document-duplicate" class="w-3 h-3" />
+                                        Copy
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    @endif
+
     <!-- Main Content Card -->
     <div class="modern-card animate-slide-up" style="animation-delay: 0.1s;">
+        <!-- Section Header -->
+        <div class="flex items-center gap-3 mb-6">
+            <div class="p-2 bg-indigo-100 rounded-lg">
+                <flux:icon name="folder" class="w-5 h-5 text-indigo-600" />
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-gray-900">My Templates</h2>
+                <p class="text-sm text-gray-500">Your customized email templates</p>
+            </div>
+        </div>
+
         <!-- Filters Section -->
         <div class="flex flex-col sm:flex-row gap-3 mb-6">
             <div class="flex-1 relative">
@@ -335,7 +492,7 @@ new class extends Component {
                             <td>
                                 <div class="flex items-center gap-2">
                                     <flux:icon name="tag" class="w-4 h-4 text-gray-400" />
-                                    <span class="text-sm font-medium text-gray-700">{{ $template->type_name }}</span>
+                                    <span class="text-sm font-medium text-gray-700">{{ $types[$template->type] ?? $template->type }}</span>
                                 </div>
                             </td>
                             <td>
@@ -462,7 +619,7 @@ new class extends Component {
                                 </label>
                                 <div class="p-6 bg-white rounded-lg border border-gray-200 shadow-inner">
                                     <div class="prose prose-sm max-w-none prose-gray">
-                                        {!! nl2br(e($previewContent['body'] ?? '')) !!}
+                                        {!! $previewContent['body'] ?? '' !!}
                                     </div>
                                 </div>
                             </div>

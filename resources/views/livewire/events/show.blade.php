@@ -21,8 +21,8 @@ new class extends Component {
             'pending' => $this->event->clients()->where('attendance_status', 'pending')->count(),
         ];
 
-        // Get email statistics
-        $emailStats = $this->event->emailJobs()
+        // Get email statistics from email logs (actual sent emails)
+        $emailStats = $this->event->emailLogs()
             ->selectRaw('status, count(*) as count')
             ->groupBy('status')
             ->pluck('count', 'status');
@@ -222,10 +222,10 @@ new class extends Component {
     <div class="mb-6 animate-slide-up">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100">
+                <h1 class="text-3xl font-bold text-gray-900">
                     {{ $event->name }}
                 </h1>
-                <p class="text-gray-500 dark:text-gray-400 mt-2">
+                <p class="text-gray-500 mt-2">
                     <flux:icon name="calendar" class="w-4 h-4 inline mr-1" />
                     {{ $event->event_date->format('F j, Y') }} at {{ \Carbon\Carbon::parse($event->event_time)->format('g:i A') }}
                     <span class="mx-2">·</span>
@@ -259,6 +259,7 @@ new class extends Component {
             <flux:icon name="envelope" class="w-4 h-4" />
             Email Status
         </button>
+        <livewire:events.export-attendance-button :event="$event" />
         <button onclick="window.location.href='/events/{{ $event->id }}/register'"
             class="action-btn action-btn-primary">
             <flux:icon name="user-plus" class="w-4 h-4" />

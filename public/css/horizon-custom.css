@@ -1,0 +1,292 @@
+/* Horizon Custom Theme - Dark Mode to match app */
+
+/* Override Horizon's default light background */
+body.horizon {
+    background: #27272a !important; /* zinc-800 */
+}
+
+/* Header and navigation */
+.horizon .navbar {
+    background: #18181b !important; /* zinc-900 */
+    border-bottom: 1px solid #3f3f46 !important; /* zinc-700 */
+}
+
+.horizon .navbar-brand {
+    color: #fafafa !important; /* zinc-50 */
+}
+
+/* Sidebar */
+.horizon .sidebar {
+    background: #18181b !important; /* zinc-900 */
+    border-right: 1px solid #3f3f46 !important; /* zinc-700 */
+}
+
+.horizon .sidebar .nav-link {
+    color: #a1a1aa !important; /* zinc-400 */
+}
+
+.horizon .sidebar .nav-link:hover {
+    background: #27272a !important; /* zinc-800 */
+    color: #fafafa !important; /* zinc-50 */
+}
+
+.horizon .sidebar .nav-link.active {
+    background: #3f3f46 !important; /* zinc-700 */
+    color: #fafafa !important; /* zinc-50 */
+    border-left: 3px solid #6366f1 !important; /* indigo-500 */
+}
+
+/* Cards and panels */
+.horizon .card {
+    background: #18181b !important; /* zinc-900 */
+    border: 1px solid #3f3f46 !important; /* zinc-700 */
+    color: #fafafa !important; /* zinc-50 */
+}
+
+.horizon .card-header {
+    background: #27272a !important; /* zinc-800 */
+    border-bottom: 1px solid #3f3f46 !important; /* zinc-700 */
+    color: #fafafa !important; /* zinc-50 */
+}
+
+/* Tables */
+.horizon table {
+    color: #fafafa !important; /* zinc-50 */
+}
+
+.horizon table thead th {
+    background: #27272a !important; /* zinc-800 */
+    color: #fafafa !important; /* zinc-50 */
+    border-bottom: 1px solid #3f3f46 !important; /* zinc-700 */
+}
+
+.horizon table tbody tr {
+    border-bottom: 1px solid #3f3f46 !important; /* zinc-700 */
+}
+
+.horizon table tbody tr:hover {
+    background: #27272a !important; /* zinc-800 */
+}
+
+.horizon table tbody td {
+    color: #e4e4e7 !important; /* zinc-200 */
+}
+
+/* Buttons */
+.horizon .btn-primary {
+    background: #6366f1 !important; /* indigo-500 */
+    border-color: #6366f1 !important;
+    color: white !important;
+}
+
+.horizon .btn-primary:hover {
+    background: #4f46e5 !important; /* indigo-600 */
+    border-color: #4f46e5 !important;
+}
+
+.horizon .btn-secondary {
+    background: #3f3f46 !important; /* zinc-700 */
+    border-color: #3f3f46 !important;
+    color: #fafafa !important;
+}
+
+.horizon .btn-secondary:hover {
+    background: #52525b !important; /* zinc-600 */
+    border-color: #52525b !important;
+}
+
+/* Status badges */
+.horizon .badge-success {
+    background: #22c55e !important; /* green-500 */
+    color: white !important;
+}
+
+.horizon .badge-warning {
+    background: #eab308 !important; /* yellow-500 */
+    color: white !important;
+}
+
+.horizon .badge-danger {
+    background: #ef4444 !important; /* red-500 */
+    color: white !important;
+}
+
+.horizon .badge-info {
+    background: #3b82f6 !important; /* blue-500 */
+    color: white !important;
+}
+
+/* Forms and inputs */
+.horizon .form-control,
+.horizon .form-select {
+    background: #27272a !important; /* zinc-800 */
+    border: 1px solid #3f3f46 !important; /* zinc-700 */
+    color: #fafafa !important; /* zinc-50 */
+}
+
+.horizon .form-control:focus,
+.horizon .form-select:focus {
+    background: #27272a !important;
+    border-color: #6366f1 !important; /* indigo-500 */
+    color: #fafafa !important;
+    box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25) !important;
+}
+
+/* Text colors */
+.horizon .text-muted {
+    color: #a1a1aa !important; /* zinc-400 */
+}
+
+.horizon .text-primary {
+    color: #6366f1 !important; /* indigo-500 */
+}
+
+.horizon .text-success {
+    color: #22c55e !important; /* green-500 */
+}
+
+.horizon .text-danger {
+    color: #ef4444 !important; /* red-500 */
+}
+
+.horizon .text-warning {
+    color: #eab308 !important; /* yellow-500 */
+}
+
+/* Links */
+.horizon a {
+    color: #6366f1 !important; /* indigo-500 */
+}
+
+.horizon a:hover {
+    color: #4f46e5 !important; /* indigo-600 */
+}
+
+/* Code blocks */
+.horizon pre,
+.horizon code {
+    background: #18181b !important; /* zinc-900 */
+    color: #22c55e !important; /* green-500 for code */
+    border: 1px solid #3f3f46 !important; /* zinc-700 */
+}
+
+/* Metrics and charts */
+.horizon .metric-value {
+    color: #fafafa !important; /* zinc-50 */
+}
+
+.horizon .metric-label {
+    color: #a1a1aa !important; /* zinc-400 */
+}
+
+/* Queue status indicators */
+.horizon .queue-status {
+    background: #27272a !important; /* zinc-800 */
+    border: 1px solid #3f3f46 !important; /* zinc-700 */
+}
+
+/* Tooltips */
+.horizon .tooltip .tooltip-inner {
+    background: #18181b !important; /* zinc-900 */
+    color: #fafafa !important; /* zinc-50 */
+}
+
+/* Modals */
+.horizon .modal-content {
+    background: #18181b !important; /* zinc-900 */
+    border: 1px solid #3f3f46 !important; /* zinc-700 */
+    color: #fafafa !important;
+}
+
+.horizon .modal-header {
+    background: #27272a !important; /* zinc-800 */
+    border-bottom: 1px solid #3f3f46 !important; /* zinc-700 */
+}
+
+.horizon .modal-footer {
+    background: #27272a !important; /* zinc-800 */
+    border-top: 1px solid #3f3f46 !important; /* zinc-700 */
+}
+
+/* Pagination */
+.horizon .pagination .page-link {
+    background: #27272a !important; /* zinc-800 */
+    border: 1px solid #3f3f46 !important; /* zinc-700 */
+    color: #fafafa !important;
+}
+
+.horizon .pagination .page-link:hover {
+    background: #3f3f46 !important; /* zinc-700 */
+}
+
+.horizon .pagination .page-item.active .page-link {
+    background: #6366f1 !important; /* indigo-500 */
+    border-color: #6366f1 !important;
+}
+
+/* Progress bars */
+.horizon .progress {
+    background: #27272a !important; /* zinc-800 */
+}
+
+.horizon .progress-bar {
+    background: #6366f1 !important; /* indigo-500 */
+}
+
+/* Dropdown menus */
+.horizon .dropdown-menu {
+    background: #18181b !important; /* zinc-900 */
+    border: 1px solid #3f3f46 !important; /* zinc-700 */
+}
+
+.horizon .dropdown-item {
+    color: #fafafa !important; /* zinc-50 */
+}
+
+.horizon .dropdown-item:hover {
+    background: #27272a !important; /* zinc-800 */
+}
+
+/* Alert messages */
+.horizon .alert-info {
+    background: #1e40af !important; /* blue-800 */
+    border-color: #3b82f6 !important; /* blue-500 */
+    color: #dbeafe !important; /* blue-100 */
+}
+
+.horizon .alert-success {
+    background: #166534 !important; /* green-800 */
+    border-color: #22c55e !important; /* green-500 */
+    color: #dcfce7 !important; /* green-100 */
+}
+
+.horizon .alert-warning {
+    background: #713f12 !important; /* yellow-800 */
+    border-color: #eab308 !important; /* yellow-500 */
+    color: #fef3c7 !important; /* yellow-100 */
+}
+
+.horizon .alert-danger {
+    background: #991b1b !important; /* red-800 */
+    border-color: #ef4444 !important; /* red-500 */
+    color: #fee2e2 !important; /* red-100 */
+}
+
+/* Scrollbars for webkit browsers */
+.horizon ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.horizon ::-webkit-scrollbar-track {
+    background: #27272a; /* zinc-800 */
+}
+
+.horizon ::-webkit-scrollbar-thumb {
+    background: #52525b; /* zinc-600 */
+    border-radius: 4px;
+}
+
+.horizon ::-webkit-scrollbar-thumb:hover {
+    background: #71717a; /* zinc-500 */
+}

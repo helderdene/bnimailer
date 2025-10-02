@@ -5,6 +5,9 @@ namespace App\Jobs\Emails;
 use App\Models\EmailLog;
 use App\Mail\AttendanceThankYouEmail;
 use App\Mail\AttendanceMissedEmail;
+use App\Mail\TemplatedEmail;
+use App\Models\EmailTemplateDefault;
+use App\Services\EmailTemplateService;
 use App\Exceptions\AttendanceNotRecordedException;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -49,6 +52,28 @@ class AttendanceBasedEmailJob implements ShouldQueue
     }
 
     /**
+     * Get the middleware the job should pass through.
+     */
+    public function middleware(): array
+    {
+        return [];
+    }
+
+    /**
+     * Get the tags that should be assigned to the job.
+     */
+    public function tags(): array
+    {
+        return [
+            'email',
+            'attendance',
+            $this->emailLog->email_type ?? 'unknown',
+            $this->emailLog->client_id ? "client:{$this->emailLog->client_id}" : null,
+            $this->emailLog->event_id ? "event:{$this->emailLog->event_id}" : null,
+        ];
+    }
+
+    /**
      * Calculate the number of seconds to wait before retrying the job.
      *
      * @return array<int>
@@ -63,6 +88,14 @@ class AttendanceBasedEmailJob implements ShouldQueue
      */
     public function handle(): void
     {
+        // Refresh the email log model without user scope since we're in a queue context
+        $this->emailLog = EmailLog::withAllUsers()->find($this->emailLog->id);
+
+        if (!$this->emailLog) {
+            Log::error("Email log not found for ID: {$this->emailLog->id}");
+            return;
+        }
+
         // Skip if email is already sent or cancelled
         if (in_array($this->emailLog->status, ['sent', 'cancelled'])) {
             Log::info("Skipping attendance email {$this->emailLog->id} with status {$this->emailLog->status}");
@@ -70,8 +103,16 @@ class AttendanceBasedEmailJob implements ShouldQueue
         }
 
         try {
-            // Load relationships
-            $this->emailLog->load(['client', 'event', 'campaign']);
+            // Load relationships (also need to bypass user scope for related models)
+            $this->emailLog->load([
+                'client' => function ($query) {
+                    $query->withAllUsers();
+                },
+                'event' => function ($query) {
+                    $query->withAllUsers();
+                },
+                'campaign'
+            ]);
 
             $client = $this->emailLog->client;
             $event = $this->emailLog->event;
@@ -172,9 +213,38 @@ class AttendanceBasedEmailJob implements ShouldQueue
         $client = $this->emailLog->client;
         $event = $this->emailLog->event;
 
-        // Determine which email to send based on email type or attendance status
+        // Determine which template type to use
         if ($this->emailLog->email_type === 'attendance_thank_you' ||
             ($this->emailLog->email_type === 'attendance_based' && $client->attendance_status === 'attended')) {
+            $templateType = EmailTemplateDefault::TYPE_ATTENDANCE_YES;
+        } else {
+            $templateType = EmailTemplateDefault::TYPE_ATTENDANCE_NO;
+        }
+
+        // Get the user who owns the event
+        $user = $event->user;
+
+        if ($user) {
+            // Use template service to get user-specific or default template
+            $templateService = new EmailTemplateService();
+            $template = $templateService->getTemplateForUser($templateType, $user);
+
+            if ($template) {
+                // Render template with variables
+                $rendered = $templateService->renderTemplate($template, $event, $client);
+
+                // Send using templated email
+                Mail::to($this->emailLog->recipient_email)
+                    ->send(new TemplatedEmail(
+                        $rendered['subject'],
+                        $rendered['body']
+                    ));
+                return;
+            }
+        }
+
+        // Fallback to original mailables if no template found or no user context
+        if ($templateType === EmailTemplateDefault::TYPE_ATTENDANCE_YES) {
             $mailable = new AttendanceThankYouEmail($client, $event);
         } else {
             $mailable = new AttendanceMissedEmail($client, $event);

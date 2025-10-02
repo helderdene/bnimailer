@@ -10,7 +10,7 @@ new class extends Component {
     #[Validate('required|string|max:255')]
     public $name = '';
 
-    #[Validate('required|string|in:reminder_5_days,reminder_1_day,follow_up_attended,follow_up_not_attended,follow_up_1_day,event_cancelled,event_modified')]
+    #[Validate('required|string|in:reminder_5_days,reminder_1_day,attendance_yes,attendance_no,follow_up')]
     public $type = 'reminder_5_days';
 
     #[Validate('required|string|max:500')]
@@ -20,8 +20,6 @@ new class extends Component {
     public $body = '';
 
     public $is_active = true;
-    public $imageUrl = '';
-    public $showImageModal = false;
 
     public function with(): array
     {
@@ -33,42 +31,37 @@ new class extends Component {
 
     public function saveTemplate()
     {
-        $this->validate();
+        try {
+            $this->validate();
 
-        $service = new EmailTemplateService();
+            $service = new EmailTemplateService();
 
-        $validation = $service->validateTemplate([
-            'subject' => $this->subject,
-            'body' => $this->body,
-        ]);
+            $validation = $service->validateTemplate([
+                'subject' => $this->subject,
+                'body' => $this->body,
+            ]);
 
-        if (!$validation['valid']) {
-            $this->addError('body', implode(', ', $validation['errors']));
-            return;
+            if (!$validation['valid']) {
+                $this->addError('body', implode(', ', $validation['errors']));
+                return;
+            }
+
+            $service->createTemplate([
+                'name' => $this->name,
+                'type' => $this->type,
+                'subject' => $this->subject,
+                'body' => $this->body,
+                'is_active' => $this->is_active,
+                'user_id' => Auth::id(),
+            ]);
+
+            session()->flash('success', 'Template created successfully!');
+            return redirect()->route('templates.index');
+        } catch (\Exception $e) {
+            \Log::error('Template creation error: ' . $e->getMessage());
+            \Log::error('Stack trace: ' . $e->getTraceAsString());
+            $this->addError('body', 'Failed to save template: ' . $e->getMessage());
         }
-
-        $service->createTemplate([
-            'name' => $this->name,
-            'type' => $this->type,
-            'subject' => $this->subject,
-            'body' => $this->body,
-            'is_active' => $this->is_active,
-            'created_by' => Auth::id(),
-        ]);
-
-        session()->flash('success', 'Template created successfully!');
-        return redirect()->route('templates.index');
-    }
-
-    public function insertVariable($variable)
-    {
-        $this->body .= ' {{' . $variable . '}}';
-    }
-
-    public function insertImage($url)
-    {
-        $imgTag = '<img src="' . $url . '" alt="Email Image" style="max-width: 100%; height: auto;">';
-        $this->body .= "\n" . $imgTag . "\n";
     }
 
     public function cancel()
@@ -144,10 +137,10 @@ new class extends Component {
     <div class="mb-6 animate-slide-up">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                <h1 class="text-2xl font-bold text-gray-900">
                     Create Email Template
                 </h1>
-                <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm">Design a new email template for your automated campaigns</p>
+                <p class="text-gray-500 mt-1 text-sm">Design a new email template for your automated campaigns</p>
             </div>
             <div class="flex items-center gap-2">
                 <a href="{{ route('templates.index') }}"
@@ -241,118 +234,131 @@ new class extends Component {
                                 Email Body <span class="text-red-500">*</span>
                             </label>
 
-                            <!-- Editor Toolbar -->
-                            <div class="border border-gray-200 rounded-t-lg bg-gray-50 px-3 py-2 flex items-center gap-2 flex-wrap">
-                                <!-- Text Formatting -->
-                                <div class="flex items-center gap-1 pr-2 border-r border-gray-300">
-                                    <button type="button"
-                                            onclick="document.execCommand('bold', false, null)"
-                                            class="p-1.5 hover:bg-white rounded transition-colors"
-                                            title="Bold">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 4h8a4 4 0 014 4 4 4 0 01-4 4H6z"></path>
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12h9a4 4 0 014 4 4 4 0 01-4 4H6z"></path>
-                                        </svg>
-                                    </button>
-                                    <button type="button"
-                                            onclick="document.execCommand('italic', false, null)"
-                                            class="p-1.5 hover:bg-white rounded transition-colors"
-                                            title="Italic">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 4h4m0 0l-4 16m4-16h4m-8 16h4"></path>
-                                        </svg>
-                                    </button>
-                                    <button type="button"
-                                            onclick="document.execCommand('underline', false, null)"
-                                            class="p-1.5 hover:bg-white rounded transition-colors"
-                                            title="Underline">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v7a5 5 0 0010 0V4M5 20h14"></path>
-                                        </svg>
-                                    </button>
-                                </div>
+                            <!-- Quill Editor Container -->
+                            <div wire:ignore>
+                                <style>
+                                    /* Custom Quill styling to match form */
+                                    #quill-editor-wrapper .ql-toolbar {
+                                        background: #f9fafb;
+                                        border: 1px solid #e5e7eb;
+                                        border-radius: 8px 8px 0 0;
+                                        padding: 12px;
+                                    }
 
-                                <!-- Lists -->
-                                <div class="flex items-center gap-1 pr-2 border-r border-gray-300">
-                                    <button type="button"
-                                            onclick="document.execCommand('insertUnorderedList', false, null)"
-                                            class="p-1.5 hover:bg-white rounded transition-colors"
-                                            title="Bullet List">
-                                        <flux:icon name="list-bullet" class="w-4 h-4" />
-                                    </button>
-                                    <button type="button"
-                                            onclick="document.execCommand('insertOrderedList', false, null)"
-                                            class="p-1.5 hover:bg-white rounded transition-colors"
-                                            title="Numbered List">
-                                        <flux:icon name="numbered-list" class="w-4 h-4" />
-                                    </button>
-                                </div>
+                                    #quill-editor-wrapper .ql-container {
+                                        border: 1px solid #e5e7eb;
+                                        border-top: none;
+                                        border-radius: 0 0 8px 8px;
+                                        font-family: Arial, sans-serif;
+                                        font-size: 14px;
+                                    }
 
-                                <!-- Links and Images -->
-                                <div class="flex items-center gap-1 pr-2 border-r border-gray-300">
-                                    <button type="button"
-                                            onclick="const url = prompt('Enter link URL:'); if(url) document.execCommand('createLink', false, url)"
-                                            class="p-1.5 hover:bg-white rounded transition-colors"
-                                            title="Insert Link">
-                                        <flux:icon name="link" class="w-4 h-4" />
-                                    </button>
-                                    <button type="button"
-                                            wire:click="$set('showImageModal', true)"
-                                            class="p-1.5 hover:bg-white rounded transition-colors"
-                                            title="Insert Image">
-                                        <flux:icon name="photo" class="w-4 h-4" />
-                                    </button>
-                                </div>
+                                    #quill-editor-wrapper .ql-editor {
+                                        min-height: 350px;
+                                        padding: 16px;
+                                    }
 
-                                <!-- Alignment -->
-                                <div class="flex items-center gap-1">
-                                    <button type="button"
-                                            onclick="document.execCommand('justifyLeft', false, null)"
-                                            class="p-1.5 hover:bg-white rounded transition-colors"
-                                            title="Align Left">
-                                        <flux:icon name="bars-3-bottom-left" class="w-4 h-4" />
-                                    </button>
-                                    <button type="button"
-                                            onclick="document.execCommand('justifyCenter', false, null)"
-                                            class="p-1.5 hover:bg-white rounded transition-colors"
-                                            title="Align Center">
-                                        <flux:icon name="bars-3" class="w-4 h-4" />
-                                    </button>
-                                    <button type="button"
-                                            onclick="document.execCommand('justifyRight', false, null)"
-                                            class="p-1.5 hover:bg-white rounded transition-colors"
-                                            title="Align Right">
-                                        <flux:icon name="bars-3-bottom-right" class="w-4 h-4" />
-                                    </button>
+                                    #quill-editor-wrapper .ql-editor.ql-blank::before {
+                                        color: #9ca3af;
+                                        font-style: normal;
+                                    }
+
+                                    /* Error state styling */
+                                    #quill-editor-wrapper.error .ql-toolbar,
+                                    #quill-editor-wrapper.error .ql-container {
+                                        border-color: #fca5a5;
+                                        background-color: #fef2f2;
+                                    }
+
+                                    /* Toolbar button hover states */
+                                    #quill-editor-wrapper .ql-toolbar button:hover {
+                                        background: white;
+                                        border-radius: 4px;
+                                    }
+
+                                    #quill-editor-wrapper .ql-toolbar button.ql-active {
+                                        background: #e0e7ff;
+                                        border-radius: 4px;
+                                    }
+
+                                    /* Focus state */
+                                    #quill-editor-wrapper .ql-container.ql-snow:focus-within {
+                                        outline: none;
+                                        border-color: #818cf8;
+                                        box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.1);
+                                    }
+
+                                    /* Image styling within editor */
+                                    #quill-editor-wrapper .ql-editor img {
+                                        max-width: 100%;
+                                        height: auto;
+                                        display: block;
+                                        margin: 10px 0;
+                                    }
+                                </style>
+
+                                <div id="quill-editor-wrapper" class="@error('body') error @enderror">
+                                    <div id="quill-editor"></div>
                                 </div>
                             </div>
 
-                            <!-- Rich Text Editor -->
-                            <div class="relative">
-                                <div id="email-editor"
-                                     contenteditable="true"
-                                     wire:ignore
-                                     class="w-full min-h-[350px] px-4 py-3 border border-t-0 border-gray-200 rounded-b-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white @error('body') border-red-300 bg-red-50 @enderror"
-                                     style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6;"
-                                     x-data="{
-                                         content: @entangle('body'),
-                                         init() {
-                                             this.$el.innerHTML = this.content || 'Hi @{{participant_name}},<br><br>This is a reminder about @{{event_title}} scheduled for @{{event_date}} at @{{event_time}}.<br><br>Best regards,';
-                                             this.$el.addEventListener('input', () => {
-                                                 this.content = this.$el.innerHTML;
-                                             });
-                                             this.$watch('content', value => {
-                                                 if (this.$el.innerHTML !== value) {
-                                                     this.$el.innerHTML = value;
-                                                 }
-                                             });
-                                         }
-                                     }">
-                                </div>
-                            </div>
+<script>
+                                document.addEventListener('DOMContentLoaded', function() {
+                                    if (typeof Quill === 'undefined') {
+                                        console.error('Quill is not loaded');
+                                        return;
+                                    }
+
+                                    const quillContainer = document.getElementById('quill-editor');
+                                    if (!quillContainer || quillContainer.dataset.initialized) return;
+
+                                    // Initialize Quill
+                                    const quill = new Quill('#quill-editor', {
+                                        theme: 'snow',
+                                        placeholder: 'Compose your email template...',
+                                        modules: {
+                                            toolbar: {
+                                                container: [
+                                                    ['bold', 'italic', 'underline'],
+                                                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                                                    ['link', 'image'],
+                                                    [{ 'align': [] }],
+                                                    ['clean']
+                                                ],
+                                                handlers: {
+                                                    image: function() {
+                                                        const url = prompt('Enter image URL (must be publicly accessible):');
+                                                        if (url) {
+                                                            const range = this.quill.getSelection();
+                                                            this.quill.insertEmbed(range.index, 'image', url, 'user');
+                                                            this.quill.setSelection(range.index + 1);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    });
+
+                                    // Set initial content
+                                    const defaultTemplate = '@verbatim<p>Hi {{participant_name}},</p><p><br></p><p>This is a reminder about {{event_title}} scheduled for {{event_date}} at {{event_time}}.</p><p><br></p><p>Best regards,</p>@endverbatim';
+                                    const initialContent = @js($body) || defaultTemplate;
+                                    quill.root.innerHTML = initialContent;
+
+                                    // Mark as initialized
+                                    quillContainer.dataset.initialized = 'true';
+
+                                    // Sync to Livewire on text change
+                                    quill.on('text-change', function() {
+                                        @this.set('body', quill.root.innerHTML);
+                                    });
+
+                                    // Also sync immediately
+                                    @this.set('body', quill.root.innerHTML);
+                                });
+                            </script>
 
                             @error('body')
-                                <p class="mt-1 text-sm text-red-600 flex items-center gap-1">
+                                <p class="mt-2 text-sm text-red-600 flex items-center gap-1">
                                     <flux:icon name="exclamation-circle" class="w-4 h-4" />
                                     {{ $message }}
                                 </p>
@@ -393,11 +399,13 @@ new class extends Component {
 
                 <!-- Action Buttons -->
                 <div class="flex items-center justify-end gap-3 pt-4">
-                    <button wire:click="cancel"
+                    <button type="button"
+                            wire:click="cancel"
                             class="px-6 py-2.5 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium transition-all">
                         Cancel
                     </button>
-                    <button wire:click="saveTemplate"
+                    <button type="button"
+                            wire:click="saveTemplate"
                             class="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 font-medium shadow-md hover:shadow-lg transition-all">
                         <span class="flex items-center gap-2">
                             <flux:icon name="check" class="w-4 h-4" />
@@ -417,16 +425,15 @@ new class extends Component {
                 </div>
 
                 <div class="space-y-3">
-                    <p class="text-xs text-gray-600">Click any variable to insert it into the email body</p>
+                    <p class="text-xs text-gray-600">Available variables you can use in your template</p>
 
                     <div class="space-y-2">
                         @foreach($availableVariables as $var => $description)
-                            <div onclick="insertVariableToEditor('{{ $var }}')"
-                                 class="p-3 bg-gradient-to-r from-gray-50 to-slate-50 rounded-lg border border-gray-200 hover:border-indigo-300 hover:from-indigo-50 hover:to-purple-50 transition-all cursor-pointer group">
+                            <div class="p-3 bg-gradient-to-r from-gray-50 to-slate-50 rounded-lg border border-gray-200">
                                 <div class="flex items-start gap-2">
-                                    <flux:icon name="hashtag" class="w-4 h-4 text-gray-400 group-hover:text-indigo-600 mt-0.5" />
+                                    <flux:icon name="hashtag" class="w-4 h-4 text-gray-400 mt-0.5" />
                                     <div class="flex-1">
-                                        <code class="text-xs font-semibold text-indigo-700 block mb-1">@{{ $var }}</code>
+                                        <code class="text-xs font-semibold text-indigo-700 block mb-1">&#123;&#123; {{ $var }} &#125;&#125;</code>
                                         <p class="text-xs text-gray-600">{{ $description }}</p>
                                     </div>
                                 </div>
@@ -450,56 +457,23 @@ new class extends Component {
                         </div>
                     </div>
                 </div>
+
+                <!-- Image Warning -->
+                <div class="mt-4 p-4 bg-amber-50 rounded-lg border border-amber-200">
+                    <div class="flex items-start gap-2">
+                        <flux:icon name="exclamation-triangle" class="w-5 h-5 text-amber-600 flex-shrink-0" />
+                        <div>
+                            <p class="text-sm font-semibold text-amber-900 mb-1">Images in Emails</p>
+                            <p class="text-xs text-amber-700">
+                                For images to display correctly in emails, use the image URL button in the editor toolbar and enter a publicly accessible image URL (e.g., https://example.com/image.jpg). Uploading images directly may not work in all email clients.
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Image Insertion Modal -->
-    @if($showImageModal)
-        <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[9999]" wire:click.self="$set('showImageModal', false)">
-            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-semibold text-gray-900">Insert Image</h3>
-                    <button wire:click="$set('showImageModal', false)"
-                            class="p-1 hover:bg-gray-100 rounded-lg transition-colors">
-                        <flux:icon name="x-mark" class="w-5 h-5 text-gray-500" />
-                    </button>
-                </div>
-
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">
-                            Image URL
-                        </label>
-                        <input type="url"
-                               wire:model="imageUrl"
-                               placeholder="https://example.com/image.jpg"
-                               class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
-                        <p class="mt-1 text-xs text-gray-500">Enter the URL of the image you want to insert</p>
-                    </div>
-
-                    @if($imageUrl)
-                        <div class="border border-gray-200 rounded-lg p-2">
-                            <p class="text-xs text-gray-600 mb-2">Preview:</p>
-                            <img src="{{ $imageUrl }}" alt="Preview" class="max-w-full h-auto rounded">
-                        </div>
-                    @endif
-
-                    <div class="flex justify-end gap-2">
-                        <button wire:click="$set('showImageModal', false)"
-                                class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 font-medium transition-all">
-                            Cancel
-                        </button>
-                        <button onclick="insertImageToEditor('{{ $imageUrl }}')"
-                                wire:click="$set('showImageModal', false)"
-                                class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium transition-all">
-                            Insert Image
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
 
     <!-- Loading State -->
     <div wire:loading wire:target="saveTemplate" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
@@ -512,38 +486,4 @@ new class extends Component {
         </div>
     </div>
 
-    <!-- Script for Rich Text Editor -->
-    <script>
-        function insertImageToEditor(url) {
-            if (!url) return;
-            const editor = document.getElementById('email-editor');
-            editor.focus();
-            document.execCommand('insertImage', false, url);
-
-            // Update the Livewire property
-            const event = new Event('input', { bubbles: true });
-            editor.dispatchEvent(event);
-        }
-
-        function insertVariableToEditor(variable) {
-            const editor = document.getElementById('email-editor');
-            editor.focus();
-
-            // Insert the variable at cursor position
-            const selection = window.getSelection();
-            const range = selection.getRangeAt(0);
-            const textNode = document.createTextNode('{{' + variable + '}}');
-            range.insertNode(textNode);
-
-            // Move cursor after the inserted variable
-            range.setStartAfter(textNode);
-            range.setEndAfter(textNode);
-            selection.removeAllRanges();
-            selection.addRange(range);
-
-            // Update the Livewire property
-            const event = new Event('input', { bubbles: true });
-            editor.dispatchEvent(event);
-        }
-    </script>
 </div>

@@ -28,25 +28,25 @@ These are the tasks to be completed for the spec detailed in @.agent-os/specs/20
   - [x] 2.7 Create Eloquent models for all custom tables
   - [x] 2.8 Verify migrations and model tests pass
 
-- [ ] 3. Custom Alert Service Implementation
-  - [ ] 3.1 Write tests for HorizonAlertService
-  - [ ] 3.2 Implement HorizonAlertService to monitor Horizon metrics
-  - [ ] 3.3 Create alert checking command with scheduling
-  - [ ] 3.4 Implement email notification for triggered alerts
-  - [ ] 3.5 Add alert resolution logic and history tracking
-  - [ ] 3.6 Create job middleware for email job tagging
-  - [ ] 3.7 Test alert triggering with various thresholds
-  - [ ] 3.8 Verify all alert service tests pass
+- [x] 3. Custom Alert Service Implementation
+  - [x] 3.1 Write tests for HorizonAlertService
+  - [x] 3.2 Implement HorizonAlertService to monitor Horizon metrics
+  - [x] 3.3 Create alert checking command with scheduling
+  - [x] 3.4 Implement email notification for triggered alerts
+  - [x] 3.5 Add alert resolution logic and history tracking
+  - [x] 3.6 Create job middleware for email job tagging
+  - [x] 3.7 Test alert triggering with various thresholds
+  - [x] 3.8 Verify all alert service tests pass
 
-- [ ] 4. API Endpoints for Horizon Management
-  - [ ] 4.1 Write tests for custom Horizon API endpoints
-  - [ ] 4.2 Create HorizonAlertController for alert rule management
-  - [ ] 4.3 Implement email job statistics endpoint
-  - [ ] 4.4 Create Horizon configuration API endpoints
-  - [ ] 4.5 Add custom health check endpoint
-  - [ ] 4.6 Implement authentication and authorization
-  - [ ] 4.7 Add rate limiting to API routes
-  - [ ] 4.8 Verify all API tests pass
+- [x] 4. API Endpoints for Horizon Management
+  - [x] 4.1 Write tests for custom Horizon API endpoints
+  - [x] 4.2 Create HorizonAlertController for alert rule management
+  - [x] 4.3 Implement email job statistics endpoint
+  - [x] 4.4 Create Horizon configuration API endpoints
+  - [x] 4.5 Add custom health check endpoint
+  - [x] 4.6 Implement authentication and authorization
+  - [x] 4.7 Add rate limiting to API routes
+  - [x] 4.8 Verify all API tests pass
 
 - [ ] 5. Horizon Dashboard Integration
   - [ ] 5.1 Write tests for Horizon authentication gate

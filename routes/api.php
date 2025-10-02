@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\EmailAnalyticsController;
 use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EventAttendanceController;
 use App\Http\Controllers\Api\RecurringEventController;
+use App\Http\Controllers\Api\TemplateController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -63,21 +64,33 @@ Route::middleware('auth')->group(function () {
         Route::post('/clear-cache', [EmailAnalyticsController::class, 'clearCache'])->name('clear-cache');
     });
 
-    // Email Templates API
+    // Email Templates API (User-specific template management)
     Route::prefix('templates')->name('api.templates.')->group(function () {
+        Route::get('/', [TemplateController::class, 'index'])->name('index');
+        Route::get('/variables', [TemplateController::class, 'variables'])->name('variables');
+        Route::get('/types', [TemplateController::class, 'types'])->name('types');
+        Route::get('/type/{type}', [TemplateController::class, 'getByType'])->name('by-type');
+        Route::post('/type/{type}/customize', [TemplateController::class, 'customize'])->name('customize');
+        Route::post('/type/{type}/reset', [TemplateController::class, 'resetToDefault'])->name('reset');
+        Route::post('/type/{type}/preview', [TemplateController::class, 'preview'])->name('preview');
+        Route::post('/type/{type}/send-test', [TemplateController::class, 'sendTest'])->name('send-test');
+        Route::post('/{templateId}/clone', [TemplateController::class, 'clone'])->name('clone');
+        Route::post('/{templateId}/toggle-status', [TemplateController::class, 'toggleStatus'])->name('toggle-status');
+        Route::post('/validate', [TemplateController::class, 'validate'])->name('validate');
+    });
+
+    // Legacy Email Templates API (if needed for backward compatibility)
+    Route::prefix('email-templates')->name('api.email-templates.')->group(function () {
         Route::get('/', [EmailTemplateController::class, 'index'])->name('index');
-        Route::get('/variables', [EmailTemplateController::class, 'variables'])->name('variables');
-        Route::get('/types', [EmailTemplateController::class, 'types'])->name('types');
-        Route::get('/type/{type}', [EmailTemplateController::class, 'getByType'])->name('by-type');
         Route::get('/{template}', [EmailTemplateController::class, 'show'])->name('show');
         Route::post('/', [EmailTemplateController::class, 'store'])->name('store');
         Route::put('/{template}', [EmailTemplateController::class, 'update'])->name('update');
         Route::delete('/{template}', [EmailTemplateController::class, 'destroy'])->name('destroy');
-        Route::post('/{template}/clone', [EmailTemplateController::class, 'clone'])->name('clone');
-        Route::post('/{template}/preview', [EmailTemplateController::class, 'preview'])->name('preview');
-        Route::post('/{template}/send-test', [EmailTemplateController::class, 'sendTest'])->name('send-test');
-        Route::post('/{template}/toggle-status', [EmailTemplateController::class, 'toggleStatus'])->name('toggle-status');
     });
+
+    // Attendance Report Export API
+    Route::get('/events/{event}/attendance-report/status', [App\Http\Controllers\EventAttendanceReportController::class, 'checkStatus'])
+        ->name('api.events.attendance-report.status');
 
     // Attendance API endpoints with rate limiting
     Route::prefix('attendance')->name('api.attendance.')->middleware('throttle:60,1')->group(function () {

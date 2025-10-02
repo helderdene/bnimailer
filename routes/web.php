@@ -1,81 +1,60 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Laravel\WorkOS\Http\Middleware\ValidateSessionWithWorkOS;
+use Livewire\Volt\Volt;
 
-Route::get('/', function () {
-    return view('welcome');
-});
 
-Route::middleware([
-    'auth',
-    ValidateSessionWithWorkOS::class,
-])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+Route::view('/', 'welcome');
 
-    // Event management routes
-    Route::prefix('events')->name('events.')->group(function () {
-        Route::view('/', 'events.index')->name('index');
-        Route::view('/create', 'events.create')->name('create');
-        Route::view('/recurring', 'events.recurring-create')->name('recurring.create');
-        Route::view('/attendance', 'events-attendance')->name('attendance');
-        Route::get('/{event}', function (\App\Models\Event $event) {
-            return view('events.show', ['event' => $event]);
-        })->name('show');
-        Route::get('/{event}/edit', function (\App\Models\Event $event) {
-            return view('events.edit', ['event' => $event]);
-        })->name('edit');
-        Route::get('/{event}/register', function (\App\Models\Event $event) {
-            return view('events.register', ['event' => $event]);
-        })->name('register');
-        Route::get('/{event}/participants', function (\App\Models\Event $event) {
-            return view('events.participants', ['event' => $event]);
-        })->name('participants');
-        Route::get('/{event}/emails', function (\App\Models\Event $event) {
-            return view('events.emails', ['event' => $event]);
-        })->name('emails');
-        Route::get('/{event}/participants/export', function ($eventId) {
-            $event = \App\Models\Event::findOrFail($eventId);
-            $service = app(\App\Services\ParticipantService::class);
-            $csv = $service->exportToCsv($event);
+Volt::route('dashboard', 'dashboard')
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
 
-            return response($csv, 200, [
-                'Content-Type' => 'text/csv; charset=UTF-8',
-                'Content-Disposition' => 'attachment; filename="participants-'.$event->id.'.csv"',
-            ]);
-        })->name('participants.export');
-    });
+Route::view('profile', 'profile')
+    ->middleware(['auth'])
+    ->name('profile');
 
-    // Email campaign routes
-    Route::prefix('campaigns')->name('campaigns.')->group(function () {
-        Route::view('/', 'campaigns-dashboard')->name('dashboard');
-        Route::view('/logs', 'campaigns-logs')->name('logs');
-    });
+// Event routes
+Route::middleware(['auth'])->group(function () {
+    Route::view('events', 'events.index')->name('events.index');
+    Route::view('events/create', 'events.create')->name('events.create');
+    Route::view('events/recurring', 'events.recurring-create')->name('events.recurring');
+    Route::get('events/{event}', function (App\Models\Event $event) {
+        return view('events.show', compact('event'));
+    })->name('events.show');
+    Route::get('events/{event}/edit', function (App\Models\Event $event) {
+        return view('events.edit', compact('event'));
+    })->name('events.edit');
+    Route::get('events/{event}/participants', function (App\Models\Event $event) {
+        return view('events.participants', compact('event'));
+    })->name('events.participants');
+    Route::get('events/{event}/register', function (App\Models\Event $event) {
+        return view('events.register', compact('event'));
+    })->name('events.register');
+    Route::get('events/{event}/emails', function (App\Models\Event $event) {
+        return view('events.emails', compact('event'));
+    })->name('events.emails');
 
-    // Email templates routes
-    Route::prefix('templates')->name('templates.')->group(function () {
-        Route::view('/', 'templates.index')->name('index');
-        Route::view('/create', 'templates.create')->name('create');
-        Route::view('/{id}/edit', 'templates.edit')->name('edit');
-    });
+    // Export attendance report
+    Route::get('events/{event}/attendance-report/export',
+        [App\Http\Controllers\EventAttendanceReportController::class, 'export'])
+        ->name('events.attendance-report.export');
+    Route::view('clients', 'livewire.clients.index')->name('clients.index');
+    Route::view('templates', 'templates.index')->name('templates.index');
+    Route::view('templates/create', 'templates.create')->name('templates.create');
+    Route::get('templates/{id}/edit', function ($id) {
+        return view('templates.edit', compact('id'));
+    })->name('templates.edit');
 
-    // Email analytics routes
-    Route::prefix('analytics')->name('analytics.')->group(function () {
-        Route::view('/', 'analytics.dashboard')->name('dashboard');
-    });
+    // Campaign routes
+    Volt::route('campaigns', 'campaigns.dashboard')->name('campaigns.dashboard');
+    Volt::route('campaigns/logs', 'campaigns.email-logs')->name('campaigns.logs');
 
-    // Attendance routes
-    Route::prefix('attendance')->name('attendance.')->group(function () {
-        Route::view('/history', 'attendance-history')->name('history');
-        Route::view('/analytics', 'attendance-analytics')->name('analytics');
-
-        // Export routes
-        Route::get('/export/csv', [App\Http\Controllers\AttendanceExportController::class, 'exportCsv'])->name('export.csv');
-        Route::get('/export/pdf', [App\Http\Controllers\AttendanceExportController::class, 'exportPdf'])->name('export.pdf');
-        Route::get('/export/participants/{event}', [App\Http\Controllers\AttendanceExportController::class, 'exportParticipants'])->name('export.participants');
-        Route::get('/export/download', [App\Http\Controllers\AttendanceExportController::class, 'download'])->name('export.download');
+    // Admin routes
+    Route::prefix('admin')->group(function () {
+        Route::view('queue-status', 'admin.queue-status')->name('admin.queue-status');
     });
 });
 
-require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
+require __DIR__.'/settings.php';

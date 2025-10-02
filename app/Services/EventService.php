@@ -18,7 +18,8 @@ class EventService
         $emailDates = $event->calculateEmailDates();
 
         DB::transaction(function () use ($client, $event, $emailDates) {
-            // Define email campaigns
+            // Define email campaigns (only 4 initial emails)
+            // Post-event email will be determined based on attendance status
             $campaigns = [
                 [
                     'type' => 'welcome',
@@ -31,14 +32,9 @@ class EventService
                     'subject' => "Reminder: {$event->name} is tomorrow",
                 ],
                 [
-                    'type' => 'success',
+                    'type' => 'post_event',
                     'date' => $emailDates['post_event'],
-                    'subject' => "Thank you for attending {$event->name}",
-                ],
-                [
-                    'type' => 'no_show',
-                    'date' => $emailDates['post_event'],
-                    'subject' => "We missed you at {$event->name}",
+                    'subject' => "Update from {$event->name}",
                 ],
                 [
                     'type' => 'follow_up',
@@ -98,13 +94,34 @@ class EventService
             $clients = $event->clients()->with('emailJobs')->get();
 
             foreach ($clients as $client) {
-                // Get post-event email jobs
-                $postEventJobs = $client->emailJobs()
+                // Get post-event email job
+                $postEventJob = $client->emailJobs()
+                    ->where('email_type', 'post_event')
+                    ->where('status', 'pending')
+                    ->first();
+
+                if ($postEventJob) {
+                    // Update the post-event email type and subject based on attendance
+                    if ($client->attendance_status === 'attended') {
+                        $postEventJob->update([
+                            'email_type' => 'success',
+                            'subject' => "Thank you for attending {$event->name}",
+                        ]);
+                    } elseif ($client->attendance_status === 'did_not_attend') {
+                        $postEventJob->update([
+                            'email_type' => 'no_show',
+                            'subject' => "We missed you at {$event->name}",
+                        ]);
+                    }
+                }
+
+                // Legacy: Handle old jobs with separate success/no_show types
+                $legacyJobs = $client->emailJobs()
                     ->whereIn('email_type', ['success', 'no_show'])
                     ->where('status', 'pending')
                     ->get();
 
-                foreach ($postEventJobs as $job) {
+                foreach ($legacyJobs as $job) {
                     // Cancel the inappropriate email based on attendance
                     if ($client->attendance_status === 'attended' && $job->email_type === 'no_show') {
                         $job->cancel();

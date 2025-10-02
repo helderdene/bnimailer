@@ -1,3 +1,7 @@
-<x-layouts.app :title="__('Dashboard')">
-    <livewire:dashboard />
-</x-layouts.app>
+<x-app-layout>
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            @livewire('dashboard')
+        </div>
+    </div>
+</x-app-layout>

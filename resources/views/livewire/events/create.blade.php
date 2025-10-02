@@ -404,10 +404,10 @@ new class extends Component {
     <div class="mb-6 animate-slide-up">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                <h1 class="text-2xl font-bold text-gray-900">
                     Create New Event
                 </h1>
-                <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm">Schedule a new meeting event with automated email campaigns</p>
+                <p class="text-gray-500 mt-1 text-sm">Schedule a new meeting event with automated email campaigns</p>
             </div>
             <button onclick="window.location.href='/events'"
                 class="px-4 py-2 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-all duration-200 flex items-center gap-2 text-sm">

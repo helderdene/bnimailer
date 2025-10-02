@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToUser;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class EmailLog extends Model
 {
-    use HasFactory;
+    use HasFactory, BelongsToUser;
 
     /**
      * The attributes that are mass assignable.
@@ -18,6 +19,7 @@ class EmailLog extends Model
      * @var array<int, string>
      */
     protected $fillable = [
+        'user_id',
         'campaign_id',
         'client_id',
         'event_id',

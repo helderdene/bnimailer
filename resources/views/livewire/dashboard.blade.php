@@ -5,9 +5,10 @@ use App\Models\Client;
 use App\Models\EmailJob;
 use App\Services\EventService;
 use Livewire\Volt\Component;
+use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\DB;
 
-new class extends Component {
+new #[Layout('components.layouts.app.sidebar')] class extends Component {
     public array $stats = [];
     public $upcomingEvents;
     public $recentActivity;
@@ -607,10 +608,10 @@ new class extends Component {
     <div class="mb-6 animate-slide-up">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                    Dashboard Overview
+                <h1 class="text-2xl font-bold text-gray-900">
+                    Your Dashboard
                 </h1>
-                <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm">Welcome back! Here's what's happening with your events.</p>
+                <p class="text-gray-500 mt-1 text-sm">Welcome back, {{ auth()->user()->name }}! Here's what's happening with your events.</p>
             </div>
             <div class="flex gap-3">
                 <button onclick="window.location.href='/events/create'"
@@ -874,6 +875,11 @@ new class extends Component {
 
         <!-- Right Column -->
         <div class="space-y-6">
+            <!-- Queue Health Widget -->
+            <div class="mb-6">
+                @livewire('queue-health-widget')
+            </div>
+
             <!-- Email Performance -->
             <div class="modern-card animate-slide-up" style="animation-delay: 0.6s;">
                 <div class="flex items-center justify-between mb-4">
